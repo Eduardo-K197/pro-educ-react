@@ -25,6 +25,8 @@ export type AiProviderStored = {
   keyHint: string | null;
   updatedAt: string | null;
   updatedBy: string | null;
+  /** Chave salva ilegível (chave de cifra do servidor trocada). */
+  keyError?: boolean;
 };
 
 export type AiProviderLastTest = {
@@ -43,6 +45,10 @@ export type AiProviderInfo = {
   keyHint: string | null;
   stored: AiProviderStored | null;
   lastTest: AiProviderLastTest | null;
+  /** Desligado pelo SuperAdmin (vale mesmo havendo variável de ambiente). */
+  disabled?: boolean;
+  /** Chave salva ilegível. */
+  keyError?: boolean;
 };
 
 export type AiModelRow = {

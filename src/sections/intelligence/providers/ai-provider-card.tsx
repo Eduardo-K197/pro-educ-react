@@ -46,7 +46,10 @@ type LocalTest = AiProviderTestResult & { at: string; target: 'new' | 'current' 
 const fmt = (date: string | null | undefined) => (date ? fDateTime(date, 'DD/MM/YYYY HH:mm') : null);
 
 function StatusLabel({ info }: { info: AiProviderInfo }) {
+  if (info.disabled) return <Label color="default">Desligado</Label>;
+  if (info.keyError && !info.configured) return <Label color="error">Erro: chave salva ilegível</Label>;
   if (!info.configured) return <Label color="default">Não configurado</Label>;
+  if (info.keyError) return <Label color="warning">Erro na chave salva (usando variável de ambiente)</Label>;
   if (info.source === 'db') return <Label color="success">Configurado (banco)</Label>;
   if (info.source === 'env') return <Label color="info">Configurado (variável de ambiente)</Label>;
   return <Label color="success">Configurado</Label>;
