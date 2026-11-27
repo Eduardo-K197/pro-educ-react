@@ -141,6 +141,9 @@ export type CrmConversation = {
   closedAt: string | null;
   rating: number | null;
   ratingComment: string | null;
+  /** Nota interna dada pelo atendente ao encerrar (não entra no CSAT). */
+  agentRating?: number | null;
+  agentRatingComment?: string | null;
   tags: CrmTag[];
   createdAt: string;
   updatedAt: string;
@@ -230,12 +233,13 @@ export type CrmStudentSummary = {
   status: string;
   guardian: { id: string; name: string | null } | null;
   classrooms: { id: string; name: string | null }[];
+  /** null = sem permissão (só supervisor+ ou setor financeiro). */
   financial: {
     overdueCount: number;
     overdueTotal: number;
     nextDue: { dueDate: string | null; value: number } | null;
     situation: 'inadimplente' | 'em_dia';
-  };
+  } | null;
 };
 
 export type CrmContact = {
