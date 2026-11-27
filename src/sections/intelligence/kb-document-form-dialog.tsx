@@ -74,7 +74,10 @@ export function KbDocumentFormDialog({ target, onClose, onSaved }: Props) {
   }, [open, editing]);
 
   const isFile = kind === 'file';
-  const valid = title.trim().length > 0 && (isFile || content.trim().length > 0);
+  // Mesmas regras da API: título com 2+ caracteres e conteúdo com 10+.
+  const titleError = title.trim().length > 0 && title.trim().length < 2;
+  const contentError = !isFile && content.trim().length > 0 && content.trim().length < 10;
+  const valid = title.trim().length >= 2 && (isFile || content.trim().length >= 10);
 
   const save = async () => {
     setSaving(true);
@@ -131,6 +134,8 @@ export function KbDocumentFormDialog({ target, onClose, onSaved }: Props) {
               onChange={(e) => setTitle(e.target.value)}
               placeholder={kind === 'faq' ? 'Ex.: Dúvidas da secretaria' : 'Ex.: Regras de matrícula 2027'}
               inputProps={{ maxLength: 200 }}
+              error={titleError}
+              helperText={titleError ? 'Mínimo de 2 caracteres.' : undefined}
             />
             <TextField
               label={kind === 'faq' ? 'Perguntas e respostas' : 'Conteúdo'}
@@ -141,7 +146,12 @@ export function KbDocumentFormDialog({ target, onClose, onSaved }: Props) {
               minRows={10}
               maxRows={22}
               InputProps={{ readOnly: isFile }}
-              helperText={`${content.length.toLocaleString('pt-BR')} caracteres`}
+              error={contentError}
+              helperText={
+                contentError
+                  ? 'Mínimo de 10 caracteres.'
+                  : `${content.length.toLocaleString('pt-BR')} caracteres`
+              }
             />
           </Stack>
         )}
