@@ -9,7 +9,8 @@ export type CrmTicketStatus =
 
 export type CrmTicketPriority = 'baixa' | 'media' | 'alta' | 'urgente';
 
-export type CrmTicketSlaState = 'ok' | 'warning' | 'breached' | 'done';
+/** paused = aguardando o cliente (relógio parado; retoma o tempo restante). */
+export type CrmTicketSlaState = 'ok' | 'warning' | 'breached' | 'done' | 'paused';
 
 export type CrmTicketEventType =
   | 'created'

@@ -225,7 +225,11 @@ export function CrmTicketDetailsDrawer({
                   variant="body2"
                   sx={{ color: slaColor(ticket.slaState), fontWeight: 600 }}
                 >
-                  {ticket.slaState === 'done' ? 'Concluído' : fSlaRemaining(ticket.slaDueAt, now)}
+                  {ticket.slaState === 'done'
+                    ? 'Concluído'
+                    : ticket.slaState === 'paused'
+                      ? 'Pausado (aguardando o cliente)'
+                      : fSlaRemaining(ticket.slaDueAt, now)}
                 </Typography>
                 <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                   {fDateTime(ticket.slaDueAt, 'DD/MM/YYYY HH:mm')} · {ticket.slaHours}h úteis

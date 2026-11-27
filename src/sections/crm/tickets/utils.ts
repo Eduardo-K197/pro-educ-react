@@ -37,6 +37,7 @@ export function slaColor(state: CrmTicketSlaState) {
   if (state === 'breached') return 'error.main';
   if (state === 'warning') return 'warning.main';
   if (state === 'done') return 'text.disabled';
+  if (state === 'paused') return 'info.main';
   return 'text.secondary';
 }
 
