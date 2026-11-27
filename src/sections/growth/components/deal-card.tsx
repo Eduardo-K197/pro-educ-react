@@ -2,7 +2,6 @@
 
 import type { CrmDeal } from 'src/types/services/crm-deal';
 
-import { CSS } from '@dnd-kit/utilities';
 import { useDraggable } from '@dnd-kit/core';
 
 import Box from '@mui/material/Box';
@@ -111,14 +110,11 @@ export function CrmDealCardContent({ deal, onOpen, dragging }: CardProps) {
 
 /** Card arrastável do kanban. */
 export function CrmDealCard({ deal, onOpen }: CardProps) {
-  const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({ id: deal.id, data: { deal } });
+  // Quem segue o ponteiro é o DragOverlay; o card original fica parado (se ele também se mover dentro do
+  // quadro rolável, estica a área e o funil rola sozinho até o fim, soltando o card na coluna errada).
+  const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id: deal.id, data: { deal } });
   return (
-    <Box
-      ref={setNodeRef}
-      {...attributes}
-      {...listeners}
-      sx={{ transform: CSS.Translate.toString(transform), opacity: isDragging ? 0.4 : 1, touchAction: 'manipulation' }}
-    >
+    <Box ref={setNodeRef} {...attributes} {...listeners} sx={{ opacity: isDragging ? 0.4 : 1, touchAction: 'manipulation' }}>
       <CrmDealCardContent deal={deal} onOpen={onOpen} />
     </Box>
   );
