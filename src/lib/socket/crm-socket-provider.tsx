@@ -95,6 +95,12 @@ export function CrmSocketProvider({ children, enabled = true }: Props) {
       // "io client disconnect" = encerramos nós mesmos (desmontagem).
       if (reason === 'io client disconnect') return;
       setStatus('reconnecting');
+      // O servidor derrubou a sessão (acesso, papel ou setores mudaram; módulo
+      // desligado): o socket.io não reconecta sozinho — reautentica em seguida.
+      if (reason === 'io server disconnect') {
+        clearRetry();
+        retryTimer.current = setTimeout(() => s.connect(), 1000);
+      }
     });
 
     s.io.on('reconnect_attempt', (n) => {

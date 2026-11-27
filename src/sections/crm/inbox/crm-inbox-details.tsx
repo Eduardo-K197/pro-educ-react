@@ -212,17 +212,20 @@ export function CrmInboxDetails({ conversation, tags, notes, onConversation, onD
               Situação: {student.status}
               {student.classrooms.length ? ` · Turma: ${student.classrooms.map((c) => c.name).join(', ')}` : ''}
             </Typography>
-            <Stack direction="row" spacing={1} alignItems="center" sx={{ mt: 1 }}>
-              <Label color={student.financial.situation === 'inadimplente' ? 'error' : 'success'}>
-                {student.financial.situation === 'inadimplente' ? 'Inadimplente' : 'Em dia'}
-              </Label>
-              {student.financial.overdueCount > 0 && (
-                <Typography variant="caption">
-                  {student.financial.overdueCount} em atraso ({fCurrency(student.financial.overdueTotal)})
-                </Typography>
-              )}
-            </Stack>
-            {student.financial.nextDue && (
+            {/* financial = null: usuário sem permissão (só supervisor+ ou setor financeiro). */}
+            {student.financial && (
+              <Stack direction="row" spacing={1} alignItems="center" sx={{ mt: 1 }}>
+                <Label color={student.financial.situation === 'inadimplente' ? 'error' : 'success'}>
+                  {student.financial.situation === 'inadimplente' ? 'Inadimplente' : 'Em dia'}
+                </Label>
+                {student.financial.overdueCount > 0 && (
+                  <Typography variant="caption">
+                    {student.financial.overdueCount} em atraso ({fCurrency(student.financial.overdueTotal)})
+                  </Typography>
+                )}
+              </Stack>
+            )}
+            {student.financial?.nextDue && (
               <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', mt: 0.5 }}>
                 Próximo vencimento: {fDate(student.financial.nextDue.dueDate)} · {fCurrency(student.financial.nextDue.value)}
               </Typography>

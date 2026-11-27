@@ -530,10 +530,12 @@ type RowProps = {
 
 function TicketRow({ row, now, config, highlight, selected, onClick }: RowProps) {
   const done = row.slaState === 'done' || isTicketDone(row.status);
+  // Aguardando o cliente: o SLA fica pausado (sem alerta).
+  const paused = !done && (row.slaState === 'paused' || row.status === 'aguardando_cliente');
   let level: 'warning' | 'breached' | null = null;
-  if (!done && (row.slaState === 'breached' || highlight === 'breached')) level = 'breached';
-  else if (!done && (row.slaState === 'warning' || highlight === 'warning')) level = 'warning';
-  const slaState = done ? 'done' : (level ?? 'ok');
+  if (!done && !paused && (row.slaState === 'breached' || highlight === 'breached')) level = 'breached';
+  else if (!done && !paused && (row.slaState === 'warning' || highlight === 'warning')) level = 'warning';
+  const slaState = done ? 'done' : paused ? 'paused' : (level ?? 'ok');
 
   return (
     <TableRow
@@ -616,7 +618,7 @@ function TicketRow({ row, now, config, highlight, selected, onClick }: RowProps)
                 variant="body2"
                 sx={{ color: slaColor(slaState), fontWeight: level ? 600 : 400 }}
               >
-                {done ? 'Concluído' : fSlaRemaining(row.slaDueAt, now)}
+                {done ? 'Concluído' : paused ? 'Pausado' : fSlaRemaining(row.slaDueAt, now)}
               </Typography>
               <Typography variant="caption" sx={{ color: 'text.disabled' }}>
                 {fDateTime(row.slaDueAt, 'DD/MM HH:mm')}
