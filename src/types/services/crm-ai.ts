@@ -2,7 +2,8 @@
 
 export type CrmAiMode = 'shadow' | 'suggest' | 'execute';
 
-export type CrmAiDecision = 'reply' | 'handoff' | 'skip' | 'error';
+/** triage/summary são etapas internas do turno (aparecem no histórico). */
+export type CrmAiDecision = 'reply' | 'handoff' | 'skip' | 'error' | 'triage' | 'summary';
 
 export type CrmAiPurpose = 'triage' | 'agent' | 'summary';
 
@@ -29,6 +30,8 @@ export const CRM_AI_DECISION_LABELS: Record<CrmAiDecision, string> = {
   handoff: 'Encaminhou',
   skip: 'Ignorou',
   error: 'Erro',
+  triage: 'Triagem',
+  summary: 'Resumo',
 };
 
 export const CRM_AI_DECISION_COLORS: Record<CrmAiDecision, 'success' | 'warning' | 'default' | 'error'> = {
@@ -36,6 +39,8 @@ export const CRM_AI_DECISION_COLORS: Record<CrmAiDecision, 'success' | 'warning'
   handoff: 'warning',
   skip: 'default',
   error: 'error',
+  triage: 'default',
+  summary: 'default',
 };
 
 export const CRM_AI_PURPOSE_LABELS: Record<CrmAiPurpose, string> = {
@@ -49,7 +54,8 @@ export type CrmAiUsage = {
   tokens: number;
   costUsd: number;
   runs: number;
-  byDecision: Record<CrmAiDecision, number>;
+  /** A API conta só as decisões finais (reply/handoff/skip/error). */
+  byDecision: Partial<Record<CrmAiDecision, number>>;
 };
 
 export type CrmAiSettings = {
@@ -58,8 +64,12 @@ export type CrmAiSettings = {
   persona: string | null;
   instructions: string | null;
   handoffDepartmentId: string | null;
-  /** 0 = sem teto. */
+  /** Teto efetivo do mês (o da escola, limitado ao da plataforma). Nunca ilimitado. */
   monthlyTokenBudget: number;
+  /** Teto da plataforma (máximo que a escola pode definir). */
+  monthlyTokenCap: number;
+  /** true = a escola não definiu valor próprio (vale o teto da plataforma). */
+  monthlyTokenBudgetIsDefault?: boolean;
   enabledTools: string[];
   /** Catálogo de ferramentas do agente (com o estado ligado/desligado). */
   tools?: CrmAiTool[];
@@ -75,7 +85,8 @@ export type CrmAiSettingsPayload = {
   persona?: string | null;
   instructions?: string | null;
   handoffDepartmentId?: string | null;
-  monthlyTokenBudget?: number;
+  /** 1..monthlyTokenCap; 0 ou null = teto da plataforma. */
+  monthlyTokenBudget?: number | null;
   /** Nomes das ferramentas ligadas (lista completa). */
   enabledTools?: string[];
 };
@@ -167,8 +178,9 @@ export type CrmAiRun = {
   messageId: string | null;
   mode: CrmAiMode | string;
   purpose: CrmAiPurpose | null;
-  provider: string;
-  model: string;
+  /** null quando o turno terminou sem chamar modelo (ex.: teto, pedido de humano). */
+  provider: string | null;
+  model: string | null;
   tokensIn: number;
   tokensOut: number;
   costUsd: number | null;

@@ -72,7 +72,8 @@ const toForm = (s: CrmAiSettings): FormState => ({
   persona: s.persona ?? '',
   instructions: s.instructions ?? '',
   handoffDepartmentId: s.handoffDepartmentId ?? '',
-  monthlyTokenBudget: String(s.monthlyTokenBudget ?? 0),
+  // Vazio = teto da plataforma.
+  monthlyTokenBudget: s.monthlyTokenBudgetIsDefault ? '' : String(s.monthlyTokenBudget ?? ''),
   enabledTools: s.tools ? s.tools.filter((t) => t.enabled).map((t) => t.name) : [...(s.enabledTools ?? [])],
 });
 
@@ -143,8 +144,12 @@ function SettingsForm() {
 
   const set = (patch: Partial<FormState>) => setForm((f) => (f ? { ...f, ...patch } : f));
 
-  const budget = Number(form?.monthlyTokenBudget);
-  const budgetInvalid = !!form && (!/^\d+$/.test(form.monthlyTokenBudget.trim()) || !Number.isFinite(budget));
+  // Vazio ou 0 = teto da plataforma; senão de 1 até o teto.
+  const budgetText = form?.monthlyTokenBudget.trim() ?? '';
+  const budget = budgetText ? Number(budgetText) : 0;
+  const cap = settings?.monthlyTokenCap ?? 0;
+  const budgetInvalid =
+    !!form && !!budgetText && (!/^\d+$/.test(budgetText) || !Number.isFinite(budget) || (cap > 0 && budget > cap));
 
   const save = async () => {
     if (!form || budgetInvalid) return;
@@ -289,9 +294,10 @@ function SettingsForm() {
               error={budgetInvalid}
               helperText={
                 budgetInvalid
-                  ? 'Informe um número inteiro (0 = sem teto).'
-                  : 'Ao atingir o teto no mês, a IA para de atender e as conversas seguem para a equipe. 0 = sem teto.'
+                  ? `Informe um número inteiro de 1 até ${fInt(cap)} (vazio = teto da plataforma).`
+                  : `Ao atingir o teto no mês, a IA para de atender e as conversas seguem para a equipe. Máximo ${fInt(cap)}; vazio ou 0 = teto da plataforma.`
               }
+              placeholder={fInt(cap)}
               inputProps={{ inputMode: 'numeric' }}
               InputProps={{ endAdornment: <InputAdornment position="end">tokens</InputAdornment> }}
             />
@@ -432,7 +438,7 @@ function UsageCard({ usage, budget }: { usage: CrmAiUsage; budget: number }) {
         <Grid xs={6}>{stat('Tokens', fInt(usage.tokens))}</Grid>
         <Grid xs={6}>{stat('Custo estimado', fUsd(usage.costUsd))}</Grid>
         <Grid xs={6}>{stat('Execuções', fInt(usage.runs))}</Grid>
-        <Grid xs={6}>{stat('Teto mensal', budget > 0 ? fInt(budget) : 'Sem teto')}</Grid>
+        <Grid xs={6}>{stat('Teto mensal', fInt(budget))}</Grid>
       </Grid>
 
       {percent != null && (

@@ -296,9 +296,9 @@ function RunRow({ row, open, onToggle }: { row: CrmAiRun; open: boolean; onToggl
           )}
         </TableCell>
         <TableCell>
-          <Tooltip title={row.provider}>
+          <Tooltip title={row.provider ?? ''}>
             <Typography variant="body2" noWrap sx={{ maxWidth: 160 }}>
-              {row.model}
+              {row.model ?? '—'}
             </Typography>
           </Tooltip>
         </TableCell>
