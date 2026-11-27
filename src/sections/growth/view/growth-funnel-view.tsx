@@ -184,7 +184,14 @@ function Board() {
         </Button>
       </Stack>
 
-      <DndContext sensors={sensors} onDragStart={onDragStart} onDragEnd={onDragEnd} onDragCancel={() => setActiveDeal(null)}>
+      <DndContext
+        sensors={sensors}
+        // rolagem automática só bem perto da borda e devagar: em notebook a padrão (20%) jogava o card na coluna errada
+        autoScroll={{ threshold: { x: 0.06, y: 0.1 }, acceleration: 3 }}
+        onDragStart={onDragStart}
+        onDragEnd={onDragEnd}
+        onDragCancel={() => setActiveDeal(null)}
+      >
         <Box sx={{ display: 'flex', gap: 2, overflowX: 'auto', pb: 2, flex: 1, minHeight: 420, alignItems: 'flex-start' }}>
           {stages.map((stage) => (
             <Column
