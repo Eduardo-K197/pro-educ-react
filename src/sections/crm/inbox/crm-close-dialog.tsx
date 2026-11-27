@@ -80,7 +80,7 @@ export function CrmCloseDialog({ open, onClose, conversation, onDone }: Props) {
           />
           <Stack spacing={0.5}>
             <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-              Avaliação do atendimento (opcional). Sem nota, o contato recebe a pesquisa se o canal tiver avaliação ativa.
+              Sua avaliação interna do atendimento (opcional). Não substitui a do contato: com a avaliação ativa no canal, ele sempre recebe a pesquisa.
             </Typography>
             <Rating value={rating} onChange={(_e, v) => setRating(v)} />
           </Stack>
