@@ -131,9 +131,11 @@ export function CrmChannelFormDialog({ open, current, departments, onClose, onSu
                 Canal não oficial: atende quem mandar mensagem, mas nunca inicia conversa. Deixe os campos em branco para
                 usar a WAHA padrão do servidor.
               </Alert>
-              {field('baseUrl', 'URL da WAHA (opcional)', { placeholder: 'https://waha.exemplo.com.br' })}
-              {field('apiKey', 'API key da WAHA (opcional)', { secret: true })}
-              {field('session', 'Nome da sessão (opcional)', { helper: 'WAHA Core só aceita "default".' })}
+              {field('baseUrl', 'URL da WAHA (opcional)', {
+                placeholder: 'https://waha.exemplo.com.br',
+                helper: 'WAHA própria: endereço público (rede interna é bloqueada) e a API key dela é obrigatória.',
+              })}
+              {field('apiKey', 'API key da WAHA (obrigatória com URL própria)', { secret: true })}
             </>
           ) : (
             <>
