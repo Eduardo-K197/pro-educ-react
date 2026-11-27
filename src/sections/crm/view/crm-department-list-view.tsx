@@ -52,6 +52,8 @@ function CrmDepartmentList() {
   const [loading, setLoading] = useState(true);
   const [refreshKey, setRefreshKey] = useState(0);
   const [editing, setEditing] = useState<CrmDepartment | null>(null);
+  // Exclusão recusada (409 DEPARTMENT_IN_USE): oferece desativar o setor.
+  const [inUse, setInUse] = useState<{ id: string; name: string; message: string } | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -105,6 +107,16 @@ function CrmDepartmentList() {
     [editing, form, reload]
   );
 
+  const departmentInUse = useCallback(
+    (id: string, err: any) => {
+      if (err?.response?.status !== 409 || err?.response?.data?.code !== 'DEPARTMENT_IN_USE') return false;
+      const name = tableData.find((d) => d.id === id)?.name ?? 'Setor';
+      setInUse({ id, name, message: err.message });
+      return true;
+    },
+    [tableData]
+  );
+
   const handleDeleteRow = useCallback(
     async (id: string) => {
       try {
@@ -112,22 +124,37 @@ function CrmDepartmentList() {
         toast.success('Setor excluído');
         reload();
       } catch (err: any) {
+        if (departmentInUse(id, err)) return;
         toast.error(err?.message || 'Erro ao excluir setor');
       }
     },
-    [reload]
+    [reload, departmentInUse]
   );
 
   const handleDeleteRows = useCallback(async () => {
+    const results = await Promise.allSettled(table.selected.map((id) => CrmService.deleteDepartment(id)));
+    const failed = results
+      .map((r, i) => ({ r, id: table.selected[i] }))
+      .filter((x): x is { r: PromiseRejectedResult; id: string } => x.r.status === 'rejected');
+    if (!failed.length) toast.success('Setores excluídos');
+    else if (failed.length === 1 && departmentInUse(failed[0].id, failed[0].r.reason)) {
+      // diálogo de desativar aberto
+    } else toast.error(`${failed.length} setor(es) não excluído(s): ${failed[0].r.reason?.message || 'erro'}`);
+    table.onSelectAllRows(false, []);
+    reload();
+  }, [table, reload, departmentInUse]);
+
+  const deactivateInUse = useCallback(async () => {
+    if (!inUse) return;
     try {
-      await Promise.all(table.selected.map((id) => CrmService.deleteDepartment(id)));
-      toast.success('Setores excluídos');
-      table.onSelectAllRows(false, []);
+      await CrmService.updateDepartment(inUse.id, { active: false });
+      toast.success('Setor desativado');
+      setInUse(null);
       reload();
     } catch (err: any) {
-      toast.error(err?.message || 'Erro ao excluir setores');
+      toast.error(err?.message || 'Erro ao desativar setor');
     }
-  }, [table, reload]);
+  }, [inUse, reload]);
 
   const pageRows = tableData.slice(
     table.page * table.rowsPerPage,
@@ -183,6 +210,24 @@ function CrmDepartmentList() {
         current={editing}
         onClose={form.onFalse}
         onSubmit={handleSubmit}
+      />
+
+      <ConfirmDialog
+        open={!!inUse}
+        onClose={() => setInUse(null)}
+        title={`Não é possível excluir "${inUse?.name ?? ''}"`}
+        content={
+          <>
+            {inUse?.message}
+            <br />
+            Desativar o setor tira ele do menu e da distribuição, mantendo o histórico.
+          </>
+        }
+        action={
+          <Button variant="contained" color="warning" onClick={deactivateInUse}>
+            Desativar setor
+          </Button>
+        }
       />
 
       <ConfirmDialog
