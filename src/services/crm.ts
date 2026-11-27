@@ -126,7 +126,7 @@ export class CrmService {
     name?: string;
     text?: string;
     template?: { name: string; language: string; components?: unknown[] };
-  }): Promise<CrmConversation> {
+  }): Promise<CrmConversation & { warning?: string | null }> {
     return ApiService.post<typeof payload, CrmConversation>(`${this.BASE_PATH}/conversations/start`, payload);
   }
 

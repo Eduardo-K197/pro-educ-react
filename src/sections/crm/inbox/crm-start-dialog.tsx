@@ -64,9 +64,19 @@ export function CrmStartDialog({ open, onClose, channels, onDone }: Props) {
         ...(channel.templates ? { template: { name: template.trim(), language } } : { text: text.trim() }),
       });
       toast.success('Conversa iniciada');
+      // Contato pediu SAIR: a conversa sai, mas o atendente é avisado.
+      if (conv.warning) toast.warning(conv.warning);
       onDone(conv);
       onClose();
     } catch (err: any) {
+      // Já existe conversa aberta com o contato no canal: abre a existente (quando visível).
+      const existing = err?.response?.status === 409 ? err?.response?.data?.conversation : null;
+      if (existing) {
+        toast.info(err.message);
+        onDone(existing);
+        onClose();
+        return;
+      }
       toast.error(err?.message || 'Não foi possível iniciar a conversa');
     } finally {
       setSaving(false);
