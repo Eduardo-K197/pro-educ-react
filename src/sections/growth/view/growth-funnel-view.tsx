@@ -5,7 +5,7 @@ import type { CrmDeal, CrmPipeline, CrmPipelineStage, CrmDealSocketPayload } fro
 
 import { useRouter } from 'next/navigation';
 import { useMemo, useState, useEffect, useCallback } from 'react';
-import { useSensor, DndContext, useSensors, DragOverlay, TouchSensor, useDroppable, PointerSensor, AutoScrollActivator } from '@dnd-kit/core';
+import { useSensor, DndContext, useSensors, DragOverlay, TouchSensor, useDroppable, PointerSensor } from '@dnd-kit/core';
 
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
@@ -186,8 +186,9 @@ function Board() {
 
       <DndContext
         sensors={sensors}
-        // rolagem automática pelo ponteiro, só bem perto da borda e devagar: a padrão (pela borda do card, 20%) jogava o card na coluna errada
-        autoScroll={{ activator: AutoScrollActivator.Pointer, threshold: { x: 0.06, y: 0.1 }, acceleration: 3 }}
+        // sem rolagem automática: a do dnd-kit rolava o quadro até o fim no meio do arraste e o card caía na coluna errada
+        // (para colunas fora da tela, o usuário rola o quadro antes de arrastar)
+        autoScroll={false}
         onDragStart={onDragStart}
         onDragEnd={onDragEnd}
         onDragCancel={() => setActiveDeal(null)}
