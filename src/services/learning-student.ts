@@ -179,6 +179,9 @@ export const StudentLearningApi = {
   comment: (lessonId: string, body: string, parentId?: string | null) =>
     data<LessonComment[]>(studentAxios.post(`/learning/me/lessons/${lessonId}/comments`, { body, parentId })),
   deleteComment: (commentId: string) => data<{ ok: true }>(studentAxios.delete(`/learning/me/comments/${commentId}`)),
+  tutorStatus: () => data<{ enabled: boolean }>(studentAxios.get('/learning/me/tutor')),
+  askTutor: (lessonId: string, question: string, history: { role: 'user' | 'assistant'; content: string }[]) =>
+    data<TutorAnswer>(studentAxios.post(`/learning/me/lessons/${lessonId}/tutor`, { question, history }, { timeout: 60_000 })),
   ranking: (courseId: string) => data<CourseRanking>(studentAxios.get(`/learning/me/courses/${courseId}/ranking`)),
   info: (courseId: string) => data<CourseInfo>(studentAxios.get(`/learning/me/courses/${courseId}/info`)),
   /** Abre o PDF numa aba (o download precisa do token, então vem como blob). */
@@ -291,3 +294,5 @@ export type CourseInfo = {
   totalDurationSec: number;
   commentCount: number;
 };
+
+export type TutorAnswer = { answer: string; sources: { title: string; url: string }[]; searched: boolean; cached: boolean };

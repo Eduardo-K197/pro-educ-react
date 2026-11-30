@@ -29,6 +29,7 @@ import { toast } from 'src/components/snackbar';
 import { Iconify } from 'src/components/iconify';
 import { EmptyContent } from 'src/components/empty-content';
 
+import { LessonTutor } from '../student-tutor';
 import { useStudentSession } from '../student-session';
 import { StudentProgressBar } from '../student-progress-bar';
 import { usePlayerWatch, useVideoElementWatch } from '../use-player-watch';
@@ -564,6 +565,8 @@ export function StudentLessonView({ id }: { id: string }) {
           </Button>
         )}
       </Card>
+
+      <LessonTutor lessonId={lesson.id} lessonTitle={lesson.title} />
 
       <LessonComments lessonId={lesson.id} />
     </Stack>
