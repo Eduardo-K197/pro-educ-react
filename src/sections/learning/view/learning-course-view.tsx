@@ -18,7 +18,7 @@ import CircularProgress from '@mui/material/CircularProgress';
 
 import { paths } from 'src/routes/paths';
 
-import { putDirect, fileContentType } from 'src/utils/direct-upload';
+import { putDirect, fileContentType, readVideoDuration } from 'src/utils/direct-upload';
 
 import { DashboardContent } from 'src/layouts/dashboard';
 import { LearningService, LearningVideoApi } from 'src/services/learning';
@@ -32,10 +32,10 @@ import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 
 import { LearningProgressTab } from '../learning-progress-tab';
 import { LearningModuleDialog } from '../learning-module-dialog';
-import { LearningLessonDialog } from '../learning-lesson-dialog';
 import { LearningAssessmentsTab } from '../learning-assessments-tab';
 import { LearningVideoUploadDialog } from '../learning-video-upload-dialog';
 import { moveItem, fDuration, LESSON_TYPE_ICON, LESSON_TYPE_LABEL } from '../utils';
+import { LearningLessonDialog, type LessonVideoUpload } from '../learning-lesson-dialog';
 
 // ----------------------------------------------------------------------
 
@@ -116,11 +116,12 @@ export function LearningCourseView({ id }: { id: string }) {
 
   // ---------------------------------------------------------------- aulas
 
-  const saveLesson = async (input: LessonInput, file: File | null) => {
+  const saveLesson = async (input: LessonInput, file: File | null, video: LessonVideoUpload | null) => {
     const { lesson, moduleId } = lessonDialog;
     const wantPublish = !!input.published;
-    // Aula de arquivo só pode ser publicada depois do upload.
-    const firstSave = file && !lesson?.file ? { ...input, published: false } : input;
+    const hadOwnVideo = lesson?.videoProvider === 'bunny' || lesson?.videoProvider === 'storage';
+    // Aula de arquivo/vídeo só pode ser publicada depois do upload.
+    const firstSave = (file && !lesson?.file) || (video && !hadOwnVideo) ? { ...input, published: false } : input;
     await run(async () => {
       let saved = lesson ? await LearningService.updateLesson(lesson.id, firstSave) : await LearningService.createLesson(moduleId, firstSave);
       if (file) {
@@ -132,6 +133,18 @@ export function LearningCourseView({ id }: { id: string }) {
         } else {
           saved = await LearningService.uploadLessonFile(saved.id, file);
         }
+        if (wantPublish && !saved.published) await LearningService.updateLesson(saved.id, { published: true });
+      }
+      if (video) {
+        // MP4 direto do navegador para o R2 (PUT pré-assinado); a API confere e grava na aula.
+        const durationSec = await readVideoDuration(video.file);
+        const ticket = await LearningVideoApi.requestUpload(saved.id, 'video', {
+          fileName: video.file.name,
+          contentType: fileContentType(video.file),
+          size: video.file.size,
+        });
+        await putDirect(ticket.uploadUrl, video.file, ticket.headers, video.onProgress);
+        saved = await LearningVideoApi.confirmUpload(saved.id, 'video', { key: ticket.key, durationSec });
         if (wantPublish && !saved.published) await LearningService.updateLesson(saved.id, { published: true });
       }
     }, lesson ? 'Aula atualizada' : 'Aula criada');
@@ -403,6 +416,7 @@ export function LearningCourseView({ id }: { id: string }) {
       <LearningLessonDialog
         open={lessonDialog.open}
         lesson={lessonDialog.lesson}
+        media={media}
         onClose={() => setLessonDialog({ open: false, moduleId: '', lesson: null })}
         onSubmit={saveLesson}
       />

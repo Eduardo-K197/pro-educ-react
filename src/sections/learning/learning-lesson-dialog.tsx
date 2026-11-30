@@ -1,6 +1,6 @@
 'use client';
 
-import type { LessonType, LessonInput, LearningLesson } from 'src/services/learning';
+import type { LessonType, LessonInput, LearningLesson, LearningMediaConfig } from 'src/services/learning';
 
 import { useState, useEffect } from 'react';
 
@@ -15,9 +15,12 @@ import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import LoadingButton from '@mui/lab/LoadingButton';
 import DialogTitle from '@mui/material/DialogTitle';
+import ToggleButton from '@mui/material/ToggleButton';
 import DialogContent from '@mui/material/DialogContent';
 import DialogActions from '@mui/material/DialogActions';
+import LinearProgress from '@mui/material/LinearProgress';
 import FormControlLabel from '@mui/material/FormControlLabel';
+import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 
 import { Editor } from 'src/components/editor';
 import { Iconify } from 'src/components/iconify';
@@ -26,15 +29,21 @@ import { fBytes, LESSON_TYPE_LABEL } from './utils';
 
 // ----------------------------------------------------------------------
 
+export type LessonVideoUpload = { file: File; onProgress: (percent: number) => void };
+
 type Props = {
   open: boolean;
   lesson?: LearningLesson | null;
+  /** Opções de mídia da API: com `storage` o vídeo MP4 é enviado direto pelo formulário. */
+  media?: LearningMediaConfig | null;
   onClose: () => void;
-  /** Salva os dados; se houver arquivo, o chamador envia depois de criar/editar a aula. */
-  onSubmit: (input: LessonInput, file: File | null) => Promise<void>;
+  /** Salva os dados; se houver arquivo ou vídeo, o chamador envia depois de criar/editar a aula. */
+  onSubmit: (input: LessonInput, file: File | null, video: LessonVideoUpload | null) => Promise<void>;
 };
 
-export function LearningLessonDialog({ open, lesson, onClose, onSubmit }: Props) {
+type VideoSource = 'upload' | 'link';
+
+export function LearningLessonDialog({ open, lesson, media, onClose, onSubmit }: Props) {
   const [type, setType] = useState<LessonType>('video');
   const [title, setTitle] = useState('');
   const [videoUrl, setVideoUrl] = useState('');
@@ -44,6 +53,10 @@ export function LearningLessonDialog({ open, lesson, onClose, onSubmit }: Props)
   const [published, setPublished] = useState(false);
   const [file, setFile] = useState<File | null>(null);
   const [saving, setSaving] = useState(false);
+  const canUploadVideo = !!media?.storage;
+  const [videoSource, setVideoSource] = useState<VideoSource>('link');
+  const [videoFile, setVideoFile] = useState<File | null>(null);
+  const [progress, setProgress] = useState<number | null>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -55,12 +68,20 @@ export function LearningLessonDialog({ open, lesson, onClose, onSubmit }: Props)
     setRequired(lesson?.required ?? true);
     setPublished(lesson?.published ?? false);
     setFile(null);
-  }, [open, lesson]);
+    setVideoFile(null);
+    setProgress(null);
+    // Aula nova ou com vídeo próprio abre no envio de arquivo; aula com link abre no link.
+    setVideoSource(canUploadVideo && !lesson?.videoUrl ? 'upload' : 'link');
+  }, [open, lesson, canUploadVideo]);
 
   const hasFile = !!file || !!lesson?.file;
   const ownVideo = lesson?.videoProvider === 'bunny' || lesson?.videoProvider === 'storage';
-  const canPublish =
-    type === 'video' ? !!videoUrl.trim() || ownVideo : type === 'file' ? hasFile : !!body.replace(/<[^>]*>/g, '').trim();
+  const uploading = type === 'video' && videoSource === 'upload';
+  const hasVideo = uploading ? !!videoFile || ownVideo : !!videoUrl.trim() || ownVideo;
+  const videoTooBig = !!videoFile && !!media?.videoMaxBytes && videoFile.size > media.videoMaxBytes;
+  const videoNotMp4 = !!videoFile && !/\.mp4$/i.test(videoFile.name);
+  const videoInvalid = uploading && (videoTooBig || videoNotMp4);
+  const canPublish = type === 'video' ? hasVideo : type === 'file' ? hasFile : !!body.replace(/<[^>]*>/g, '').trim();
 
   const submit = async () => {
     setSaving(true);
@@ -72,21 +93,32 @@ export function LearningLessonDialog({ open, lesson, onClose, onSubmit }: Props)
           title: title.trim(),
           body: body || null,
           // Aula com vídeo próprio: link vazio mantém o vídeo enviado; preencher troca por link externo.
-          videoUrl: type === 'video' ? videoUrl.trim() || (ownVideo ? undefined : null) : lesson?.videoUrl ? null : undefined,
+          videoUrl:
+            type !== 'video'
+              ? lesson?.videoUrl
+                ? null
+                : undefined
+              : uploading
+                ? ownVideo || videoFile
+                  ? undefined
+                  : null
+                : videoUrl.trim() || (ownVideo ? undefined : null),
           durationSec,
           required,
           published: published && canPublish,
         },
-        type === 'file' ? file : null
+        type === 'file' ? file : null,
+        uploading && videoFile ? { file: videoFile, onProgress: setProgress } : null
       );
       onClose();
     } finally {
       setSaving(false);
+      setProgress(null);
     }
   };
 
   return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth="md">
+    <Dialog open={open} onClose={saving ? undefined : onClose} fullWidth maxWidth="md">
       <DialogTitle>{lesson ? 'Editar aula' : 'Nova aula'}</DialogTitle>
       <DialogContent>
         <Stack spacing={2} sx={{ pt: 1 }}>
@@ -101,7 +133,64 @@ export function LearningLessonDialog({ open, lesson, onClose, onSubmit }: Props)
             <TextField label="Título" value={title} onChange={(e) => setTitle(e.target.value)} inputProps={{ maxLength: 200 }} fullWidth />
           </Stack>
 
-          {type === 'video' && (
+          {type === 'video' && canUploadVideo && (
+            <ToggleButtonGroup
+              exclusive
+              size="small"
+              value={videoSource}
+              disabled={saving}
+              onChange={(_, v) => v && setVideoSource(v)}
+            >
+              <ToggleButton value="upload">
+                <Iconify icon="eva:cloud-upload-fill" sx={{ mr: 1 }} />
+                Enviar vídeo (MP4)
+              </ToggleButton>
+              <ToggleButton value="link">
+                <Iconify icon="eva:link-2-fill" sx={{ mr: 1 }} />
+                Link (YouTube/Vimeo)
+              </ToggleButton>
+            </ToggleButtonGroup>
+          )}
+
+          {uploading && (
+            <Box>
+              <Stack direction="row" spacing={2} alignItems="center" flexWrap="wrap">
+                <Button component="label" variant="outlined" disabled={saving} startIcon={<Iconify icon="eva:video-fill" />}>
+                  {ownVideo || videoFile ? 'Trocar vídeo' : 'Escolher vídeo'}
+                  <input hidden type="file" accept="video/mp4,.mp4" onChange={(e) => setVideoFile(e.target.files?.[0] ?? null)} />
+                </Button>
+                <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+                  {videoFile
+                    ? `${videoFile.name} (${fBytes(videoFile.size)})`
+                    : ownVideo
+                      ? 'Vídeo já enviado. Escolha outro só se quiser trocar.'
+                      : 'Nenhum vídeo'}
+                </Typography>
+              </Stack>
+              <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', mt: 1 }}>
+                MP4{media?.videoMaxBytes ? ` até ${fBytes(media.videoMaxBytes)}` : ''}. O vídeo fica no armazenamento da escola e toca direto na área do
+                aluno.
+              </Typography>
+              {videoNotMp4 && (
+                <Alert severity="warning" sx={{ mt: 1 }}>
+                  Envie o vídeo em MP4.
+                </Alert>
+              )}
+              {videoTooBig && (
+                <Alert severity="warning" sx={{ mt: 1 }}>
+                  Arquivo maior que o limite de {fBytes(media?.videoMaxBytes)}.
+                </Alert>
+              )}
+              {progress !== null && (
+                <Stack spacing={0.5} sx={{ mt: 1.5 }}>
+                  <LinearProgress variant="determinate" value={progress} />
+                  <Typography variant="caption">{progress}% enviado — não feche esta janela.</Typography>
+                </Stack>
+              )}
+            </Box>
+          )}
+
+          {type === 'video' && !uploading && (
             <TextField
               label="Link do vídeo (YouTube ou Vimeo)"
               placeholder="https://www.youtube.com/watch?v=..."
@@ -110,7 +199,7 @@ export function LearningLessonDialog({ open, lesson, onClose, onSubmit }: Props)
               helperText={
                 ownVideo
                   ? 'Esta aula usa vídeo próprio. Preencha só se quiser trocar por um link externo.'
-                  : 'Use vídeos públicos ou não listados. Se a escola tiver vídeo próprio, salve a aula e use o botão de envio.'
+                  : 'Use vídeos públicos ou não listados.'
               }
             />
           )}
@@ -156,14 +245,16 @@ export function LearningLessonDialog({ open, lesson, onClose, onSubmit }: Props)
           </Stack>
           {!canPublish && (
             <Alert severity="info">
-              {type === 'video' ? 'Informe o link do vídeo (ou salve e envie o vídeo próprio) para publicar.' : type === 'file' ? 'Envie o arquivo para publicar.' : 'Escreva o conteúdo para publicar.'}
+              {type === 'video' ? (uploading ? 'Escolha o vídeo para publicar.' : 'Informe o link do vídeo para publicar.') : type === 'file' ? 'Envie o arquivo para publicar.' : 'Escreva o conteúdo para publicar.'}
             </Alert>
           )}
         </Stack>
       </DialogContent>
       <DialogActions>
-        <Button onClick={onClose}>Cancelar</Button>
-        <LoadingButton variant="contained" loading={saving} disabled={!title.trim()} onClick={submit}>
+        <Button onClick={onClose} disabled={saving}>
+          Cancelar
+        </Button>
+        <LoadingButton variant="contained" loading={saving} disabled={!title.trim() || videoInvalid} onClick={submit}>
           Salvar
         </LoadingButton>
       </DialogActions>
