@@ -75,7 +75,7 @@ export function JwtSignInView() {
 
   const methods = useForm<SignInSchemaType>({
     resolver: zodResolver(SignInSchema),
-    defaultValues: { email: '', password: '' },
+    defaultValues: { email: searchParams?.get('email') ?? '', password: '' },
   });
 
   const {

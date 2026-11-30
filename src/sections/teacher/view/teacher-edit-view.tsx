@@ -15,6 +15,8 @@ import { DashboardContent } from 'src/layouts/dashboard';
 import { toast } from 'src/components/snackbar';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 
+import { TeacherAccessCard } from 'src/sections/teacher-access/teacher-access-card';
+
 import { TeacherNewEditForm } from '../teacher-new-edit-form';
 
 type Props = { id: string };
@@ -51,6 +53,7 @@ export function TeacherEditView({ id }: Props) {
         ]}
         sx={{ mb: { xs: 3, md: 5 } }}
       />
+      {teacher && <TeacherAccessCard teacherId={teacher.id} />}
       <TeacherNewEditForm currentTeacher={teacher ?? undefined} />
     </DashboardContent>
   );
