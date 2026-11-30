@@ -4,7 +4,8 @@ import { Readable } from 'stream';
 
 // ----------------------------------------------------------------------
 // Vídeos e capas dos tutoriais (Central de Ajuda) lidos do disco em tempo de execução:
-// arquivos enviados depois do build (public/docs) também são servidos, com Range para o player.
+// arquivos enviados depois do build (public/docs) também são servidos, com Range para o player;
+// o que já foi para o R2 é redirecionado para a API (link assinado).
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -23,6 +24,11 @@ export async function GET(request: Request, { params }: { params: { path: string
     stat = await fs.promises.stat(file);
     if (!stat.isFile()) throw new Error('not file');
   } catch {
+    // Já enviado ao R2 (o servidor não guarda cópia): a API devolve um link assinado.
+    const api = (process.env.NEXT_PUBLIC_SERVER_URL || process.env.NEXT_PUBLIC_API_BASE_URL || '').replace(/\/+$/, '');
+    if (api && /^(videos|comparacao)\/[a-z0-9][a-z0-9-]{0,120}\.(mp4|jpg|json|vtt)$/.test(rel)) {
+      return Response.redirect(`${api}/docs-media/${rel}`, 302);
+    }
     return new Response('Não encontrado', { status: 404 });
   }
 
