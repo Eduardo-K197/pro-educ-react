@@ -16,7 +16,11 @@ import { fDateTime } from 'src/utils/format-time';
 
 import { SchoolModuleService } from 'src/services/school-modules';
 
+import { Label } from 'src/components/label';
 import { toast } from 'src/components/snackbar';
+
+/** Módulos em fase beta: liberados escola a escola pelo master. */
+const BETA_MODULES = ['crm', 'intelligence', 'learning', 'growth'];
 
 // ----------------------------------------------------------------------
 
@@ -87,7 +91,10 @@ export function SchoolModulesCard({ schoolId }: { schoolId: string }) {
             <Stack key={m.module} direction="row" alignItems="center" spacing={2}>
               <Switch checked={m.enabled} disabled={saving === m.module} onChange={(e) => toggle(m, e.target.checked)} />
               <Stack sx={{ flex: 1 }}>
-                <Typography variant="subtitle2">{m.label}</Typography>
+                <Stack direction="row" spacing={1} alignItems="center">
+                  <Typography variant="subtitle2">{m.label}</Typography>
+                  {BETA_MODULES.includes(m.module) && <Label color="info">Beta</Label>}
+                </Stack>
                 {(m.description || MODULE_HINTS[m.module]) && (
                   <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                     {m.description || MODULE_HINTS[m.module]}
