@@ -11,6 +11,8 @@ import Stack from '@mui/material/Stack';
 import Button from '@mui/material/Button';
 import CircularProgress from '@mui/material/CircularProgress';
 
+import { useIsTeacher } from 'src/hooks/use-is-teacher';
+
 import { paths } from 'src/routes/paths';
 import { RouterLink } from 'src/routes/components';
 
@@ -37,7 +39,9 @@ type Props = { id: string };
 export function LessonDetailView({ id }: Props) {
   const [lesson, setLesson] = useState<LessonDetail | null>(null);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState(0);
+  const isTeacher = useIsTeacher();
+  // Professor não edita a aula: abre direto na chamada.
+  const [activeTab, setActiveTab] = useState(isTeacher ? 1 : 0);
 
   const load = useCallback(() => {
     setLoading(true);
@@ -83,14 +87,14 @@ export function LessonDetailView({ id }: Props) {
                 variant="soft"
               />
             )}
-            <Button
+            {!isTeacher && <Button
               component={RouterLink}
               href={paths.dashboard.lessons.edit(id)}
               variant="outlined"
               startIcon={<Iconify icon="solar:pen-bold" />}
             >
               Editar
-            </Button>
+            </Button>}
           </Stack>
         }
         sx={{ mb: { xs: 3, md: 5 } }}
@@ -101,7 +105,7 @@ export function LessonDetailView({ id }: Props) {
         onChange={(_, v) => setActiveTab(v)}
         sx={{ mb: 3, borderBottom: 1, borderColor: 'divider' }}
       >
-        <Tab label="Dados da aula" />
+        <Tab label="Dados da aula" disabled={isTeacher} />
         <Tab
           label="Chamada"
           icon={

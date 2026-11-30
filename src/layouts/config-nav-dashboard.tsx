@@ -167,5 +167,58 @@ export const navAdmin = [
   },
 ];
 
+/**
+ * Professor: só o pedagógico dele (Learning, turmas e aulas) e o perfil.
+ * Nada de financeiro, CRM/ChatFlow, Growth, Intelligence ou cadastros da escola.
+ */
+export const navTeacher = [
+  {
+    subheader: 'Minhas aulas',
+    items: [
+      {
+        title: 'Learning (EAD)',
+        path: paths.dashboard.learning.root,
+        icon: <Iconify icon="solar:play-circle-bold-duotone" />,
+        children: [
+          { title: 'Meus cursos', path: paths.dashboard.learning.root },
+          { title: 'Fila de correção', path: paths.dashboard.learning.grading },
+        ],
+      },
+      {
+        title: 'Minhas turmas',
+        path: paths.dashboard.classrooms.root,
+        icon: <Iconify icon="solar:calendar-mark-bold-duotone" />,
+      },
+      {
+        title: 'Aulas e chamada',
+        path: paths.dashboard.lessons.root,
+        icon: <Iconify icon="solar:notebook-bold-duotone" />,
+      },
+    ],
+  },
+  {
+    subheader: 'Conta',
+    items: [
+      {
+        title: 'Meu perfil',
+        path: paths.dashboard.profile,
+        icon: <Iconify icon="solar:user-id-bold-duotone" />,
+      },
+    ],
+  },
+];
+
+/** Rotas do painel que o professor pode abrir (o resto volta para a home dele). */
+export function teacherCanOpen(pathname: string) {
+  const p = pathname.replace(/\/+$/, '');
+  if (/^\/dashboard\/(classrooms|lessons)\/(new|[^/]+\/edit)$/.test(p)) return false;
+  return [
+    paths.dashboard.learning.root,
+    paths.dashboard.classrooms.root,
+    paths.dashboard.lessons.root,
+    paths.dashboard.profile,
+  ].some((root) => p === root || p.startsWith(`${root}/`));
+}
+
 // default export mantido para compatibilidade
 export const navData = navSuperAdmin;

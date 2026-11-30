@@ -19,6 +19,8 @@ import Typography from '@mui/material/Typography';
 import TableContainer from '@mui/material/TableContainer';
 import CircularProgress from '@mui/material/CircularProgress';
 
+import { useIsTeacher } from 'src/hooks/use-is-teacher';
+
 import { paths } from 'src/routes/paths';
 import { RouterLink } from 'src/routes/components';
 
@@ -35,6 +37,7 @@ import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 type Props = { id: string };
 
 export function ClassroomDetailsView({ id }: Props) {
+  const isTeacher = useIsTeacher();
   const [classroom, setClassroom] = useState<any | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -81,7 +84,7 @@ export function ClassroomDetailsView({ id }: Props) {
           { name: classroom.name },
         ]}
         action={
-          <Button
+          !isTeacher && <Button
             component={RouterLink}
             href={paths.dashboard.classrooms.edit(id)}
             variant="contained"
@@ -180,8 +183,8 @@ export function ClassroomDetailsView({ id }: Props) {
                     <TableRow>
                       <TableCell>Aluno</TableCell>
                       <TableCell>E-mail</TableCell>
-                      <TableCell>Situação financeira</TableCell>
-                      <TableCell align="right">Ação</TableCell>
+                      {!isTeacher && <TableCell>Situação financeira</TableCell>}
+                      {!isTeacher && <TableCell align="right">Ação</TableCell>}
                     </TableRow>
                   </TableHead>
                   <TableBody>
@@ -202,6 +205,8 @@ export function ClassroomDetailsView({ id }: Props) {
                             {student.email ?? '-'}
                           </Typography>
                         </TableCell>
+                        {!isTeacher && (
+                          <>
                         <TableCell>
                           <Label
                             variant="soft"
@@ -225,6 +230,8 @@ export function ClassroomDetailsView({ id }: Props) {
                             Ver aluno
                           </Button>
                         </TableCell>
+                          </>
+                        )}
                       </TableRow>
                     ))}
                   </TableBody>

@@ -5,6 +5,7 @@ import type { IconButtonProps } from '@mui/material/IconButton';
 import { useState, useCallback } from 'react';
 
 import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
 import Chip from '@mui/material/Chip';
 import Stack from '@mui/material/Stack';
 import Drawer from '@mui/material/Drawer';
@@ -12,6 +13,9 @@ import Divider from '@mui/material/Divider';
 import { useTheme } from '@mui/material/styles';
 import Typography from '@mui/material/Typography';
 import IconButton from '@mui/material/IconButton';
+
+import { paths } from 'src/routes/paths';
+import { RouterLink } from 'src/routes/components';
 
 import { varAlpha } from 'src/theme/styles';
 
@@ -116,6 +120,18 @@ export function AccountDrawer({ sx, ...other }: AccountDrawerProps) {
               <Typography variant="caption" color="text.disabled" sx={{ px: 1, pb: 0.5 }}>
                 Conta
               </Typography>
+              {role === 'teacher' && (
+                <Button
+                  component={RouterLink}
+                  href={paths.dashboard.profile}
+                  onClick={handleClose}
+                  color="inherit"
+                  startIcon={<Iconify icon="solar:user-id-bold-duotone" />}
+                  sx={{ justifyContent: 'flex-start' }}
+                >
+                  Meu perfil
+                </Button>
+              )}
             </Stack>
           </Box>
         </Scrollbar>

@@ -9,6 +9,8 @@ import Button from '@mui/material/Button';
 import TextField from '@mui/material/TextField';
 import InputAdornment from '@mui/material/InputAdornment';
 
+import { useIsTeacher } from 'src/hooks/use-is-teacher';
+
 import { paths } from 'src/routes/paths';
 import { RouterLink } from 'src/routes/components';
 
@@ -100,6 +102,7 @@ export function ClassroomListView() {
   }, [table, reload]);
 
   const notFound = !loading && tableData.length === 0;
+  const isTeacher = useIsTeacher();
 
   return (
     <DashboardContent>
@@ -113,9 +116,11 @@ export function ClassroomListView() {
         action={
           <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
             <ExportButton resource="classrooms" initialFilters={{ search }} disabled={loading} />
-            <Button component={RouterLink} href={paths.dashboard.classrooms.new} variant="contained" startIcon={<Iconify icon="mingcute:add-line" />}>
-            Nova turma
-          </Button>
+            {!isTeacher && (
+              <Button component={RouterLink} href={paths.dashboard.classrooms.new} variant="contained" startIcon={<Iconify icon="mingcute:add-line" />}>
+                Nova turma
+              </Button>
+            )}
           </Stack>
         }
 
@@ -129,7 +134,7 @@ export function ClassroomListView() {
         notFound={notFound}
         loading={loading}
         totalCount={total}
-        onDeleteRows={confirm.onTrue}
+        onDeleteRows={isTeacher ? undefined : confirm.onTrue}
         filters={
           <Stack sx={{ p: 2.5 }}>
             <TextField
@@ -150,6 +155,7 @@ export function ClassroomListView() {
             selected={table.selected.includes(row.id)}
             onSelectRow={() => table.onSelectRow(row.id)}
             onDeleteRow={() => handleDeleteRow(row.id)}
+            readOnly={isTeacher}
           />
         ))}
       </CustomTable>

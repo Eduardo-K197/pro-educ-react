@@ -27,9 +27,10 @@ type Props = {
   selected: boolean;
   onSelectRow: () => void;
   onDeleteRow: () => void;
+  readOnly?: boolean;
 };
 
-export function ClassroomTableRow({ row, selected, onSelectRow, onDeleteRow }: Props) {
+export function ClassroomTableRow({ row, selected, onSelectRow, onDeleteRow, readOnly }: Props) {
   const router = useRouter();
   const confirm = useBoolean();
   const popover = usePopover();
@@ -98,9 +99,15 @@ export function ClassroomTableRow({ row, selected, onSelectRow, onDeleteRow }: P
         </TableCell>
 
         <TableCell align="right">
-          <IconButton color={popover.open ? 'inherit' : 'default'} onClick={popover.onOpen}>
-            <Iconify icon="eva:more-vertical-fill" />
-          </IconButton>
+          {readOnly ? (
+            <IconButton onClick={() => router.push(paths.dashboard.classrooms.details(row.id))} aria-label="Ver turma">
+              <Iconify icon="solar:eye-bold" />
+            </IconButton>
+          ) : (
+            <IconButton color={popover.open ? 'inherit' : 'default'} onClick={popover.onOpen}>
+              <Iconify icon="eva:more-vertical-fill" />
+            </IconButton>
+          )}
         </TableCell>
       </TableRow>
 

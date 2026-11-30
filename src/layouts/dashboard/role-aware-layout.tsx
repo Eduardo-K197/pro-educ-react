@@ -7,6 +7,7 @@ import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
 
 import { paths } from 'src/routes/paths';
+import { useRouter, usePathname } from 'src/routes/hooks';
 
 import { useSchoolModules } from 'src/hooks/use-school-modules';
 
@@ -15,7 +16,7 @@ import { Iconify } from 'src/components/iconify';
 import { useAuthContext } from 'src/auth/hooks';
 
 import { DashboardLayout } from './layout';
-import { navAdmin, navSuperAdmin } from '../config-nav-dashboard';
+import { navAdmin, navTeacher, navSuperAdmin, teacherCanOpen } from '../config-nav-dashboard';
 
 const SCHOOL_MODE_KEY = 'proeduc-school-mode';
 const SCHOOL_ID_KEY = 'proeduc-school-id';
@@ -44,10 +45,22 @@ export function RoleAwareDashboardLayout({ children }: Props) {
   }, [user]);
 
   const isSuperAdmin = role === 'superAdmin';
+  const isTeacher = role === 'teacher';
   const useAdminNav = !isSuperAdmin || schoolMode;
-  const { modules } = useSchoolModules();
+  const { modules, loading: modulesLoading } = useSchoolModules();
+  const pathname = usePathname();
+  const router = useRouter();
+
+  // Professor: só abre as telas pedagógicas dele; o resto (e a home) vai para a home do professor.
+  const teacherHome = modules.learning ? paths.dashboard.learning.root : paths.dashboard.classrooms.root;
+  const teacherBlocked = isTeacher && !teacherCanOpen(pathname ?? '');
+  useEffect(() => {
+    if (teacherBlocked && !modulesLoading) router.replace(teacherHome);
+  }, [teacherBlocked, modulesLoading, router, teacherHome]);
+
   const nav = useMemo(() => {
-    const base = useAdminNav ? navAdmin : navSuperAdmin;
+    let base = useAdminNav ? navAdmin : navSuperAdmin;
+    if (isTeacher) base = navTeacher;
     // Módulos pagos (ChatFlow = crm, Intelligence, Learning, Growth): sem contrato, o item some do menu.
     // O menu Intelligence hoje é o autoatendimento: depende também do CRM.
     const hidden = new Set<string>();
@@ -60,7 +73,7 @@ export function RoleAwareDashboardLayout({ children }: Props) {
       ...section,
       items: section.items.filter((item) => !hidden.has(item.path)),
     }));
-  }, [useAdminNav, modules.crm, modules.intelligence, modules.learning, modules.growth]);
+  }, [isTeacher, useAdminNav, modules.crm, modules.intelligence, modules.learning, modules.growth]);
 
   const handleExitSchool = () => {
     sessionStorage.removeItem(SCHOOL_MODE_KEY);
@@ -97,7 +110,7 @@ export function RoleAwareDashboardLayout({ children }: Props) {
           </Button>
         </Box>
       )}
-      {children}
+      {teacherBlocked ? null : children}
     </DashboardLayout>
   );
 }

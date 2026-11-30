@@ -28,9 +28,10 @@ type Props = {
   selected: boolean;
   onSelectRow: () => void;
   onDeleteRow: () => void;
+  readOnly?: boolean;
 };
 
-export function LessonTableRow({ row, selected, onSelectRow, onDeleteRow }: Props) {
+export function LessonTableRow({ row, selected, onSelectRow, onDeleteRow, readOnly }: Props) {
   const router = useRouter();
   const confirm = useBoolean();
   const popover = usePopover();
@@ -100,7 +101,9 @@ export function LessonTableRow({ row, selected, onSelectRow, onDeleteRow }: Prop
             <Iconify icon="solar:eye-bold" />
             Ver / Chamada
           </MenuItem>
-          <MenuItem onClick={() => { router.push(paths.dashboard.lessons.edit(row.id)); popover.onClose(); }}>
+          {!readOnly && (
+            <>
+            <MenuItem onClick={() => { router.push(paths.dashboard.lessons.edit(row.id)); popover.onClose(); }}>
             <Iconify icon="solar:pen-bold" />
             Editar
           </MenuItem>
@@ -108,6 +111,8 @@ export function LessonTableRow({ row, selected, onSelectRow, onDeleteRow }: Prop
             <Iconify icon="solar:trash-bin-trash-bold" />
             Excluir
           </MenuItem>
+            </>
+          )}
         </MenuList>
       </CustomPopover>
 

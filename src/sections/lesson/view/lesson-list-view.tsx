@@ -12,6 +12,8 @@ import Button from '@mui/material/Button';
 import TextField from '@mui/material/TextField';
 import InputAdornment from '@mui/material/InputAdornment';
 
+import { useIsTeacher } from 'src/hooks/use-is-teacher';
+
 import { paths } from 'src/routes/paths';
 import { RouterLink } from 'src/routes/components';
 
@@ -46,6 +48,7 @@ const TABLE_HEAD = [
 export function LessonListView() {
   const table = useTable({ defaultOrderBy: 'date', defaultRowsPerPage: 10 });
   const confirm = useBoolean();
+  const isTeacher = useIsTeacher();
 
   const [tableData, setTableData] = useState<LessonListItem[]>([]);
   const [total, setTotal] = useState(0);
@@ -127,9 +130,11 @@ export function LessonListView() {
         action={
           <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
             <ExportButton resource="lessons" initialFilters={{search,status:status||'all',classroomId:classroomId||undefined,teacherId:teacherId||undefined,dateField:'date',from:dateFrom||undefined,to:dateTo||undefined}} disabled={loading} />
+            {!isTeacher && (
             <Button component={RouterLink} href={paths.dashboard.lessons.new} variant="contained" startIcon={<Iconify icon="mingcute:add-line" />}>
             Nova aula
           </Button>
+          )}
           </Stack>
         }
 
@@ -145,7 +150,7 @@ export function LessonListView() {
         notFound={notFound}
         loading={loading}
         totalCount={total}
-        onDeleteRows={confirm.onTrue}
+        onDeleteRows={isTeacher ? undefined : confirm.onTrue}
         filters={
           <Box component="form" onSubmit={event=>{event.preventDefault();write({search:draft.trim()});}} sx={{p:2.5}}>
             <Box display="grid" gridTemplateColumns={{xs:'1fr',sm:'1fr 1fr',lg:'2fr 1fr 1fr'}} gap={2}>
@@ -165,6 +170,7 @@ export function LessonListView() {
             row={row}
             selected={table.selected.includes(row.id)}
             onSelectRow={() => table.onSelectRow(row.id)}
+            readOnly={isTeacher}
             onDeleteRow={() => handleDeleteRow(row.id)}
           />
         ))}

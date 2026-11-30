@@ -29,6 +29,7 @@ export const paths = {
   // DASHBOARD
   dashboard: {
     root: ROOTS.DASHBOARD,
+    profile: `${ROOTS.DASHBOARD}/perfil`,
     group: {
       root: `${ROOTS.DASHBOARD}/groups`,
       new: `${ROOTS.DASHBOARD}/groups/new`,
