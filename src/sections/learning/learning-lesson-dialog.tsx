@@ -22,6 +22,10 @@ import LinearProgress from '@mui/material/LinearProgress';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 
+import { useResponsive } from 'src/hooks/use-responsive';
+
+import { VIDEO_ACCEPT, isAcceptedVideo } from 'src/utils/direct-upload';
+
 import { Editor } from 'src/components/editor';
 import { Iconify } from 'src/components/iconify';
 
@@ -53,6 +57,7 @@ export function LearningLessonDialog({ open, lesson, media, onClose, onSubmit }:
   const [published, setPublished] = useState(false);
   const [file, setFile] = useState<File | null>(null);
   const [saving, setSaving] = useState(false);
+  const mobile = useResponsive('down', 'sm');
   const canUploadVideo = !!media?.storage;
   const [videoSource, setVideoSource] = useState<VideoSource>('link');
   const [videoFile, setVideoFile] = useState<File | null>(null);
@@ -79,7 +84,7 @@ export function LearningLessonDialog({ open, lesson, media, onClose, onSubmit }:
   const uploading = type === 'video' && videoSource === 'upload';
   const hasVideo = uploading ? !!videoFile || ownVideo : !!videoUrl.trim() || ownVideo;
   const videoTooBig = !!videoFile && !!media?.videoMaxBytes && videoFile.size > media.videoMaxBytes;
-  const videoNotMp4 = !!videoFile && !/\.mp4$/i.test(videoFile.name);
+  const videoNotMp4 = !!videoFile && !isAcceptedVideo(videoFile);
   const videoInvalid = uploading && (videoTooBig || videoNotMp4);
   const canPublish = type === 'video' ? hasVideo : type === 'file' ? hasFile : !!body.replace(/<[^>]*>/g, '').trim();
 
@@ -118,7 +123,7 @@ export function LearningLessonDialog({ open, lesson, media, onClose, onSubmit }:
   };
 
   return (
-    <Dialog open={open} onClose={saving ? undefined : onClose} fullWidth maxWidth="md">
+    <Dialog open={open} onClose={saving ? undefined : onClose} fullWidth maxWidth="md" fullScreen={mobile}>
       <DialogTitle>{lesson ? 'Editar aula' : 'Nova aula'}</DialogTitle>
       <DialogContent>
         <Stack spacing={2} sx={{ pt: 1 }}>
@@ -143,7 +148,7 @@ export function LearningLessonDialog({ open, lesson, media, onClose, onSubmit }:
             >
               <ToggleButton value="upload">
                 <Iconify icon="eva:cloud-upload-fill" sx={{ mr: 1 }} />
-                Enviar vídeo (MP4)
+                Enviar vídeo
               </ToggleButton>
               <ToggleButton value="link">
                 <Iconify icon="eva:link-2-fill" sx={{ mr: 1 }} />
@@ -157,7 +162,7 @@ export function LearningLessonDialog({ open, lesson, media, onClose, onSubmit }:
               <Stack direction="row" spacing={2} alignItems="center" flexWrap="wrap">
                 <Button component="label" variant="outlined" disabled={saving} startIcon={<Iconify icon="eva:video-fill" />}>
                   {ownVideo || videoFile ? 'Trocar vídeo' : 'Escolher vídeo'}
-                  <input hidden type="file" accept="video/mp4,.mp4" onChange={(e) => setVideoFile(e.target.files?.[0] ?? null)} />
+                  <input hidden type="file" accept={VIDEO_ACCEPT} onChange={(e) => setVideoFile(e.target.files?.[0] ?? null)} />
                 </Button>
                 <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                   {videoFile
@@ -168,12 +173,12 @@ export function LearningLessonDialog({ open, lesson, media, onClose, onSubmit }:
                 </Typography>
               </Stack>
               <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', mt: 1 }}>
-                MP4{media?.videoMaxBytes ? ` até ${fBytes(media.videoMaxBytes)}` : ''}. O vídeo fica no armazenamento da escola e toca direto na área do
+                MP4 ou MOV (vídeo do celular){media?.videoMaxBytes ? ` até ${fBytes(media.videoMaxBytes)}` : ''}. O vídeo fica no armazenamento da escola e toca direto na área do
                 aluno.
               </Typography>
               {videoNotMp4 && (
                 <Alert severity="warning" sx={{ mt: 1 }}>
-                  Envie o vídeo em MP4.
+                  Envie o vídeo em MP4 ou MOV.
                 </Alert>
               )}
               {videoTooBig && (

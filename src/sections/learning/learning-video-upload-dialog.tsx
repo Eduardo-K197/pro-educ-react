@@ -18,7 +18,7 @@ import LinearProgress from '@mui/material/LinearProgress';
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 
 import { tusUpload } from 'src/utils/tus-upload';
-import { putDirect, fileContentType, readVideoDuration } from 'src/utils/direct-upload';
+import { putDirect, VIDEO_ACCEPT, isAcceptedVideo, fileContentType, readVideoDuration } from 'src/utils/direct-upload';
 
 import { LearningVideoApi } from 'src/services/learning';
 
@@ -65,7 +65,7 @@ export function LearningVideoUploadDialog({ lesson, config, onClose, onDone }: P
   };
 
   const tooBig = target === 'storage' && !!file && !!config?.videoMaxBytes && file.size > config.videoMaxBytes;
-  const notMp4 = target === 'storage' && !!file && !/\.mp4$/i.test(file.name);
+  const notMp4 = target === 'storage' && !!file && !isAcceptedVideo(file);
 
   const send = async () => {
     if (!lesson || !file) return;
@@ -113,13 +113,13 @@ export function LearningVideoUploadDialog({ lesson, config, onClose, onDone }: P
               <input
                 hidden
                 type="file"
-                accept={target === 'storage' ? 'video/mp4,.mp4' : 'video/*'}
+                accept={target === 'storage' ? VIDEO_ACCEPT : 'video/*'}
                 onChange={(e) => setFile(e.target.files?.[0] ?? null)}
               />
             </Button>
             <Typography variant="body2">{file ? `${file.name} (${fBytes(file.size)})` : 'Nenhum arquivo'}</Typography>
           </Stack>
-          {notMp4 && <Alert severity="warning">Para esta opção, envie o vídeo em MP4.</Alert>}
+          {notMp4 && <Alert severity="warning">Para esta opção, envie o vídeo em MP4 ou MOV.</Alert>}
           {tooBig && <Alert severity="warning">Arquivo maior que o limite de {fBytes(config?.videoMaxBytes)}.</Alert>}
           {sending && (
             <Stack spacing={0.5}>

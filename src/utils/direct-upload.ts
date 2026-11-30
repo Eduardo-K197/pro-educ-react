@@ -23,6 +23,8 @@ const MIME_BY_EXT: Record<string, string> = {
   mp3: 'audio/mpeg',
   m4a: 'audio/mp4',
   mp4: 'video/mp4',
+  m4v: 'video/x-m4v',
+  mov: 'video/quicktime',
 };
 
 /** Tipo do arquivo: o do navegador, ou pela extensão quando ele vem vazio/genérico. */
@@ -55,19 +57,29 @@ export function putDirect(
 }
 
 /** Duração (s) de um vídeo local, lida antes do envio. */
-export function readVideoDuration(file: File): Promise<number | undefined> {
+export function readVideoDuration(file: File, timeoutMs = 4000): Promise<number | undefined> {
   return new Promise((resolve) => {
     const video = document.createElement('video');
     const url = URL.createObjectURL(file);
+    let done = false;
+    const finish = (value?: number) => {
+      if (done) return;
+      done = true;
+      URL.revokeObjectURL(url);
+      resolve(value);
+    };
+    // No celular (Safari/iOS) o vídeo fora da página às vezes nunca carrega os metadados:
+    // sem o limite de tempo o envio ficava parado antes de começar.
+    setTimeout(() => finish(undefined), timeoutMs);
     video.preload = 'metadata';
-    video.onloadedmetadata = () => {
-      URL.revokeObjectURL(url);
-      resolve(Number.isFinite(video.duration) ? video.duration : undefined);
-    };
-    video.onerror = () => {
-      URL.revokeObjectURL(url);
-      resolve(undefined);
-    };
+    video.muted = true;
+    video.playsInline = true;
+    video.onloadedmetadata = () => finish(Number.isFinite(video.duration) ? video.duration : undefined);
+    video.onerror = () => finish(undefined);
     video.src = url;
   });
 }
+
+/** Extensões de vídeo aceitas no envio próprio (o iPhone grava .MOV). */
+export const VIDEO_ACCEPT = 'video/mp4,video/quicktime,video/x-m4v,.mp4,.mov,.m4v';
+export const isAcceptedVideo = (file: File) => /\.(mp4|mov|m4v)$/i.test(file.name);
