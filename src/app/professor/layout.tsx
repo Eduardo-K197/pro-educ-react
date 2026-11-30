@@ -4,7 +4,7 @@ import Box from '@mui/material/Box';
 
 // ----------------------------------------------------------------------
 
-export const metadata: Metadata = { title: 'Acesso do professor' };
+export const metadata: Metadata = { title: 'Acesso do professor', robots: { index: false, follow: false } };
 
 type Props = {
   children: React.ReactNode;

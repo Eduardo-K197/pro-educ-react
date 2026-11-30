@@ -2,7 +2,7 @@ import 'src/global.css';
 
 // ----------------------------------------------------------------------
 
-import type { Viewport } from 'next';
+import type { Metadata, Viewport } from 'next';
 
 import InitColorSchemeScript from '@mui/material/InitColorSchemeScript';
 
@@ -16,6 +16,7 @@ import { ThemeProvider } from 'src/theme/theme-provider';
 
 import { Snackbar } from 'src/components/snackbar';
 import { ProgressBar } from 'src/components/progress-bar';
+import { SITE } from 'src/components/site-footer/site-config';
 import { MotionLazy } from 'src/components/animate/motion-lazy';
 import { SettingsDrawer, defaultSettings, SettingsProvider } from 'src/components/settings';
 
@@ -29,7 +30,29 @@ export const viewport: Viewport = {
   themeColor: primary.main,
 };
 
-export const metadata = {
+export const metadata: Metadata = {
+  metadataBase: new URL(SITE.url),
+  title: { default: 'ProEduc — Gestão escolar completa com IA', template: '%s | ProEduc' },
+  description: SITE.description,
+  applicationName: SITE.name,
+  authors: [{ name: SITE.developer.name, url: SITE.developer.url }],
+  creator: SITE.developer.name,
+  publisher: SITE.name,
+  formatDetection: { telephone: false },
+  // Sem NEXT_PUBLIC_INDEXABLE=true (homolog/dev), nenhuma página é indexada.
+  robots: SITE.indexable
+    ? { index: true, follow: true, googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1 } }
+    : { index: false, follow: false },
+  openGraph: {
+    type: 'website',
+    locale: 'pt_BR',
+    siteName: SITE.name,
+    url: SITE.url,
+    title: 'ProEduc — Gestão escolar completa com IA',
+    description: SITE.description,
+    images: [{ url: '/logo/logo-full.png', alt: 'ProEduc' }],
+  },
+  twitter: { card: 'summary_large_image', title: 'ProEduc — Gestão escolar completa com IA', description: SITE.description, images: ['/logo/logo-full.png'] },
   icons: [
     {
       rel: 'icon',
@@ -46,7 +69,7 @@ export default async function RootLayout({ children }: Props) {
   const lang = CONFIG.isStaticExport ? 'en' : await detectLanguage();
 
   return (
-    <html lang={lang ?? 'en'} suppressHydrationWarning>
+    <html lang="pt-BR" suppressHydrationWarning>
       <body>
         <InitColorSchemeScript
           defaultMode={schemeConfig.defaultMode}

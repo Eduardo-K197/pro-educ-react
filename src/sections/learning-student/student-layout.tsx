@@ -12,7 +12,9 @@ import { paths } from 'src/routes/paths';
 import { RouterLink } from 'src/routes/components';
 
 import { Iconify } from 'src/components/iconify';
+import { SiteFooter } from 'src/components/site-footer';
 
+import { StudentTermsGate } from './student-terms-gate';
 import { useStudentSession, StudentSessionProvider } from './student-session';
 
 // ----------------------------------------------------------------------
@@ -56,11 +58,12 @@ function StudentHeader() {
 export function StudentLayout({ children }: { children: React.ReactNode }) {
   return (
     <StudentSessionProvider>
-      <Box sx={{ minHeight: '100vh', bgcolor: 'background.neutral' }}>
+      <Box sx={{ minHeight: '100vh', bgcolor: 'background.neutral', display: 'flex', flexDirection: 'column' }}>
         <StudentHeader />
-        <Container maxWidth="md" sx={{ py: { xs: 2, sm: 4 }, px: { xs: 1.5, sm: 3 } }}>
-          {children}
+        <Container component="main" maxWidth="md" sx={{ py: { xs: 2, sm: 4 }, px: { xs: 1.5, sm: 3 }, flex: 1 }}>
+          <StudentTermsGate>{children}</StudentTermsGate>
         </Container>
+        <SiteFooter variant="compact" />
       </Box>
     </StudentSessionProvider>
   );

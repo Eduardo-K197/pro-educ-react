@@ -10,6 +10,7 @@ import { paths } from 'src/routes/paths';
 import { CONFIG } from 'src/config-global';
 
 import { Logo } from 'src/components/logo';
+import { SiteFooter } from 'src/components/site-footer';
 
 import { Section } from './section';
 import { Main, Content } from './main';
@@ -70,7 +71,7 @@ export function AuthSplitLayout({ sx, section, children, header }: AuthSplitLayo
       /** **************************************
        * Footer
        *************************************** */
-      footerSection={null}
+      footerSection={<SiteFooter variant="compact" />}
       /** **************************************
        * Style
        *************************************** */

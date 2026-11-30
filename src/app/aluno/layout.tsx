@@ -4,7 +4,7 @@ import { StudentLayout } from 'src/sections/learning-student/student-layout';
 
 // ----------------------------------------------------------------------
 
-export const metadata: Metadata = { title: 'Área do aluno' };
+export const metadata: Metadata = { title: 'Área do aluno', robots: { index: false, follow: false } };
 
 type Props = {
   children: React.ReactNode;

@@ -3,243 +3,275 @@
 import Box from '@mui/material/Box';
 import Grid from '@mui/material/Grid';
 import Card from '@mui/material/Card';
+import Chip from '@mui/material/Chip';
 import Stack from '@mui/material/Stack';
 import Button from '@mui/material/Button';
 import Container from '@mui/material/Container';
 import Typography from '@mui/material/Typography';
-import CardContent from '@mui/material/CardContent';
 
 import { paths } from 'src/routes/paths';
 import { RouterLink } from 'src/routes/components';
 
 import { Iconify } from 'src/components/iconify';
+import { SiteFooter } from 'src/components/site-footer';
 
 // ----------------------------------------------------------------------
 
-const FEATURES = [
+const MODULES = [
   {
-    icon: 'solar:users-group-rounded-bold-duotone',
-    title: 'Gestão de Alunos',
-    description: 'Cadastro completo, histórico financeiro, certificados e turmas em um só lugar.',
+    icon: 'solar:square-academic-cap-bold-duotone',
+    name: 'Gestão',
+    title: 'Gestão escolar',
+    description: 'Alunos, professores, matrículas, cursos, turmas, frequência, notas, boletim e certificados em um só lugar.',
+    color: '#2065D1',
   },
   {
     icon: 'solar:wallet-money-bold-duotone',
-    title: 'Financeiro Integrado',
-    description: 'Boletos Sicredi, Cora e Asaas. Controle total de inadimplência e recebimentos.',
+    name: 'Finance',
+    title: 'Financeiro escolar',
+    description: 'Mensalidades, boletos e Pix (Asaas, Cora e Sicredi), inadimplência, receitas e despesas sob controle.',
+    color: '#00A76F',
   },
   {
-    icon: 'solar:book-2-bold-duotone',
-    title: 'Cursos e Turmas',
-    description: 'Monte grades curriculares, organize turmas e acompanhe o progresso dos alunos.',
+    icon: 'solar:chat-round-dots-bold-duotone',
+    name: 'ChatFlow',
+    title: 'Atendimento pelo WhatsApp',
+    description: 'CRM com central de atendimento, equipes, filas, campanhas e histórico de cada família.',
+    color: '#22C55E',
   },
   {
-    icon: 'solar:diploma-bold-duotone',
-    title: 'Emissão de Certificados',
-    description: 'Gere certificados em PDF com layout personalizado para cada escola.',
+    icon: 'solar:stars-bold-duotone',
+    name: 'Intelligence',
+    title: 'Inteligência artificial',
+    description: 'Agentes de IA treinados com os processos da sua escola para atender, resumir e orientar 24 horas.',
+    color: '#8E33FF',
   },
   {
-    icon: 'solar:buildings-2-bold-duotone',
-    title: 'Multi-Escola',
-    description: 'Gerencie várias unidades com administradores e configurações independentes.',
+    icon: 'solar:play-circle-bold-duotone',
+    name: 'Learning',
+    title: 'EAD e área do aluno',
+    description: 'Videoaulas, materiais, provas, ranking da turma, certificado e Tutor IA que pesquisa com fontes confiáveis.',
+    color: '#FFAB00',
   },
   {
-    icon: 'solar:chart-bold-duotone',
-    title: 'Relatórios',
-    description: 'Visão consolidada de inadimplência, matrículas e resultados financeiros.',
+    icon: 'solar:graph-up-bold-duotone',
+    name: 'Growth',
+    title: 'Captação e retenção',
+    description: 'Funil de matrículas, recuperação de oportunidades, conversão e retenção de alunos.',
+    color: '#FF5630',
   },
+];
+
+const HIGHLIGHTS = [
+  { icon: 'solar:shield-check-bold-duotone', label: 'Conforme a LGPD' },
+  { icon: 'solar:smartphone-2-bold-duotone', label: 'Funciona no celular' },
+  { icon: 'solar:buildings-2-bold-duotone', label: 'Multiescola' },
+  { icon: 'solar:cloud-check-bold-duotone', label: '100% na nuvem' },
 ];
 
 export function LandingView() {
   return (
-    <Box sx={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+    <Box sx={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', bgcolor: 'background.default' }}>
       {/* Header */}
       <Box
         component="header"
         sx={{
-          px: { xs: 2, md: 5 },
-          py: 2,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          borderBottom: '1px solid',
+          position: 'sticky',
+          top: 0,
+          zIndex: 10,
+          backdropFilter: 'blur(10px)',
+          bgcolor: (t) => `rgba(${t.vars.palette.background.defaultChannel} / 0.8)`,
+          borderBottom: 1,
           borderColor: 'divider',
-          bgcolor: 'background.default',
         }}
       >
-        <Stack direction="row" alignItems="center" spacing={1.5}>
-          <Box
-            sx={{
-              width: 36,
-              height: 36,
-              borderRadius: 1,
-              bgcolor: 'primary.main',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <Iconify icon="solar:book-bold" width={20} sx={{ color: 'white' }} />
-          </Box>
-          <Typography variant="h6" fontWeight={700} color="text.primary">
-            Pro-Educ
-          </Typography>
-        </Stack>
-
-        <Button
-          variant="contained"
-          component={RouterLink}
-          href={paths.auth.jwt.signIn}
-          startIcon={<Iconify icon="solar:login-bold-duotone" />}
-        >
-          Entrar
-        </Button>
-      </Box>
-
-      {/* Hero */}
-      <Box
-        sx={{
-          bgcolor: 'primary.main',
-          color: 'white',
-          py: { xs: 8, md: 12 },
-          px: 2,
-          textAlign: 'center',
-        }}
-      >
-        <Container maxWidth="md">
-          <Typography
-            variant="h2"
-            fontWeight={800}
-            sx={{ mb: 2, fontSize: { xs: '2rem', md: '3rem' } }}
-          >
-            Gestão educacional completa
-          </Typography>
-          <Typography
-            variant="h6"
-            fontWeight={400}
-            sx={{ mb: 4, opacity: 0.88, maxWidth: 560, mx: 'auto' }}
-          >
-            Sistema integrado para escolas gerenciarem alunos, turmas, financeiro e certificados
-            com agilidade.
-          </Typography>
-          <Button
-            size="large"
-            variant="contained"
-            component={RouterLink}
-            href={paths.auth.jwt.signIn}
-            sx={{
-              bgcolor: 'white',
-              color: 'primary.main',
-              fontWeight: 700,
-              px: 4,
-              '&:hover': { bgcolor: 'grey.100' },
-            }}
-            startIcon={<Iconify icon="solar:login-bold-duotone" />}
-          >
-            Acessar o sistema
+        <Container maxWidth="lg" sx={{ py: 1.5, display: 'flex', alignItems: 'center', gap: 1 }}>
+          <Stack direction="row" alignItems="center" spacing={1} sx={{ flex: 1 }}>
+            <Box component="img" src="/logo/logo-single.svg" alt="Logotipo ProEduc" width={34} height={34} />
+            <Typography variant="h6" component="span" sx={{ fontWeight: 800 }}>
+              ProEduc
+            </Typography>
+          </Stack>
+          <Button component={RouterLink} href={paths.student.signIn} color="inherit" sx={{ display: { xs: 'none', sm: 'inline-flex' } }}>
+            Área do aluno
+          </Button>
+          <Button variant="contained" component={RouterLink} href={paths.auth.jwt.signIn} startIcon={<Iconify icon="solar:login-3-bold-duotone" />}>
+            Entrar
           </Button>
         </Container>
       </Box>
 
-      {/* Features */}
-      <Container maxWidth="lg" sx={{ py: { xs: 6, md: 10 } }}>
-        <Typography variant="h4" fontWeight={700} textAlign="center" sx={{ mb: 1 }}>
-          Tudo que sua escola precisa
-        </Typography>
-        <Typography
-          variant="body1"
-          color="text.secondary"
-          textAlign="center"
-          sx={{ mb: 6, maxWidth: 480, mx: 'auto' }}
+      <Box component="main" sx={{ flex: 1 }}>
+        {/* Hero */}
+        <Box
+          component="section"
+          aria-labelledby="hero-title"
+          sx={{
+            position: 'relative',
+            overflow: 'hidden',
+            py: { xs: 9, md: 14 },
+            background: (t) =>
+              `radial-gradient(70% 60% at 50% 0%, rgba(${t.vars.palette.primary.mainChannel} / 0.18), transparent 70%), radial-gradient(40% 40% at 90% 30%, rgba(${t.vars.palette.secondary.mainChannel} / 0.12), transparent 70%)`,
+          }}
         >
-          Do financeiro às matrículas, o Pro-Educ centraliza a gestão da sua instituição.
-        </Typography>
-
-        <Grid container spacing={3}>
-          {FEATURES.map((feat) => (
-            <Grid key={feat.title} item xs={12} sm={6} md={4}>
-              <Card
+          <Container maxWidth="md" sx={{ textAlign: 'center' }}>
+            <Chip
+              color="primary"
+              variant="soft"
+              icon={<Iconify icon="solar:stars-bold" width={16} />}
+              label="Agora com Tutor IA para os alunos"
+              sx={{ mb: 3, fontWeight: 600 }}
+            />
+            <Typography
+              id="hero-title"
+              variant="h1"
+              sx={{ fontWeight: 800, letterSpacing: -1, fontSize: { xs: '2.25rem', sm: '3rem', md: '3.75rem' }, lineHeight: 1.1 }}
+            >
+              Gestão escolar completa,{' '}
+              <Box
+                component="span"
                 sx={{
-                  height: '100%',
-                  border: '1px solid',
-                  borderColor: 'divider',
-                  boxShadow: 'none',
-                  transition: 'box-shadow 0.2s',
-                  '&:hover': { boxShadow: (t) => t.shadows[4] },
+                  background: (t) => `linear-gradient(90deg, ${t.vars.palette.primary.main}, ${t.vars.palette.secondary.main})`,
+                  WebkitBackgroundClip: 'text',
+                  backgroundClip: 'text',
+                  color: 'transparent',
                 }}
               >
-                <CardContent>
-                  <Box
+                do financeiro à sala de aula
+              </Box>
+            </Typography>
+            <Typography variant="h6" component="p" sx={{ fontWeight: 400, color: 'text.secondary', mt: 3, mx: 'auto', maxWidth: 640 }}>
+              Alunos, turmas, notas, mensalidades, atendimento pelo WhatsApp, EAD e inteligência artificial em uma única plataforma, feita para escolas, cursos e faculdades.
+            </Typography>
+            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} justifyContent="center" sx={{ mt: 5 }}>
+              <Button
+                size="large"
+                variant="contained"
+                component={RouterLink}
+                href={paths.auth.jwt.signIn}
+                endIcon={<Iconify icon="eva:arrow-forward-fill" />}
+                sx={{ px: 4, py: 1.5 }}
+              >
+                Acessar o painel da escola
+              </Button>
+              <Button
+                size="large"
+                variant="outlined"
+                color="inherit"
+                component={RouterLink}
+                href={paths.student.signIn}
+                startIcon={<Iconify icon="solar:user-rounded-bold-duotone" />}
+                sx={{ px: 4, py: 1.5 }}
+              >
+                Sou aluno
+              </Button>
+            </Stack>
+            <Stack direction="row" flexWrap="wrap" justifyContent="center" gap={{ xs: 2, sm: 4 }} sx={{ mt: 6 }}>
+              {HIGHLIGHTS.map((h) => (
+                <Stack key={h.label} direction="row" spacing={1} alignItems="center" sx={{ color: 'text.secondary' }}>
+                  <Iconify icon={h.icon} width={22} sx={{ color: 'primary.main' }} />
+                  <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                    {h.label}
+                  </Typography>
+                </Stack>
+              ))}
+            </Stack>
+          </Container>
+        </Box>
+
+        {/* Módulos */}
+        <Box component="section" aria-labelledby="modulos-title" sx={{ py: { xs: 8, md: 12 } }}>
+          <Container maxWidth="lg">
+            <Typography variant="overline" component="p" sx={{ color: 'primary.main', textAlign: 'center' }}>
+              Uma suíte, seis módulos
+            </Typography>
+            <Typography id="modulos-title" variant="h3" component="h2" sx={{ fontWeight: 800, textAlign: 'center', mt: 1 }}>
+              Tudo o que a sua escola precisa
+            </Typography>
+            <Typography variant="body1" sx={{ color: 'text.secondary', textAlign: 'center', maxWidth: 560, mx: 'auto', mt: 2, mb: 7 }}>
+              Ative só os módulos que fazem sentido hoje e cresça no seu ritmo. Tudo integrado, com os mesmos dados.
+            </Typography>
+
+            <Grid container spacing={3}>
+              {MODULES.map((m) => (
+                <Grid key={m.name} item xs={12} sm={6} md={4}>
+                  <Card
+                    component="article"
                     sx={{
-                      width: 48,
-                      height: 48,
-                      borderRadius: 1.5,
-                      bgcolor: 'primary.lighter',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      mb: 2,
+                      p: 3,
+                      height: '100%',
+                      borderRadius: 3,
+                      border: 1,
+                      borderColor: 'divider',
+                      boxShadow: 'none',
+                      transition: 'transform .2s, box-shadow .2s',
+                      '&:hover': { transform: 'translateY(-4px)', boxShadow: (t) => t.shadows[8] },
                     }}
                   >
-                    <Iconify icon={feat.icon} width={28} sx={{ color: 'primary.main' }} />
-                  </Box>
-                  <Typography variant="subtitle1" fontWeight={700} sx={{ mb: 0.5 }}>
-                    {feat.title}
-                  </Typography>
-                  <Typography variant="body2" color="text.secondary">
-                    {feat.description}
-                  </Typography>
-                </CardContent>
-              </Card>
+                    <Box
+                      sx={{
+                        width: 52,
+                        height: 52,
+                        borderRadius: 2,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        bgcolor: `${m.color}1F`,
+                        mb: 2.5,
+                      }}
+                    >
+                      <Iconify icon={m.icon} width={30} sx={{ color: m.color }} />
+                    </Box>
+                    <Typography variant="overline" component="p" sx={{ color: m.color }}>
+                      ProEduc {m.name}
+                    </Typography>
+                    <Typography variant="h6" component="h3" sx={{ fontWeight: 700, mb: 1 }}>
+                      {m.title}
+                    </Typography>
+                    <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+                      {m.description}
+                    </Typography>
+                  </Card>
+                </Grid>
+              ))}
             </Grid>
-          ))}
-        </Grid>
-      </Container>
+          </Container>
+        </Box>
 
-      {/* CTA */}
-      <Box
-        sx={{
-          bgcolor: 'background.neutral',
-          py: { xs: 6, md: 8 },
-          px: 2,
-          textAlign: 'center',
-          mt: 'auto',
-        }}
-      >
-        <Container maxWidth="sm">
-          <Typography variant="h5" fontWeight={700} sx={{ mb: 1.5 }}>
-            Pronto para começar?
-          </Typography>
-          <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
-            Acesse o painel administrativo e gerencie sua escola com eficiência.
-          </Typography>
-          <Button
-            size="large"
-            variant="contained"
-            component={RouterLink}
-            href={paths.auth.jwt.signIn}
-            startIcon={<Iconify icon="solar:login-bold-duotone" />}
-          >
-            Entrar no sistema
-          </Button>
-        </Container>
+        {/* CTA */}
+        <Box component="section" aria-labelledby="cta-title" sx={{ pb: { xs: 8, md: 12 } }}>
+          <Container maxWidth="lg">
+            <Box
+              sx={{
+                borderRadius: 4,
+                px: { xs: 3, md: 8 },
+                py: { xs: 6, md: 8 },
+                textAlign: 'center',
+                color: 'common.white',
+                background: (t) => `linear-gradient(135deg, ${t.vars.palette.primary.dark}, ${t.vars.palette.primary.main})`,
+              }}
+            >
+              <Typography id="cta-title" variant="h3" component="h2" sx={{ fontWeight: 800 }}>
+                Pronto para simplificar a gestão da sua escola?
+              </Typography>
+              <Typography variant="body1" sx={{ opacity: 0.85, mt: 2, mb: 4, maxWidth: 560, mx: 'auto' }}>
+                Entre no painel e acompanhe matrículas, financeiro, atendimento e aprendizado em tempo real.
+              </Typography>
+              <Button
+                size="large"
+                variant="contained"
+                component={RouterLink}
+                href={paths.auth.jwt.signIn}
+                sx={{ bgcolor: 'common.white', color: 'primary.dark', fontWeight: 700, px: 4, '&:hover': { bgcolor: 'grey.100' } }}
+              >
+                Entrar no ProEduc
+              </Button>
+            </Box>
+          </Container>
+        </Box>
       </Box>
 
-      {/* Footer */}
-      <Box
-        component="footer"
-        sx={{
-          py: 3,
-          px: 2,
-          textAlign: 'center',
-          borderTop: '1px solid',
-          borderColor: 'divider',
-          bgcolor: 'background.default',
-        }}
-      >
-        <Typography variant="caption" color="text.disabled">
-          © {new Date().getFullYear()} Pro-Educ · Sistema de Gestão Educacional
-        </Typography>
-      </Box>
+      <SiteFooter />
     </Box>
   );
 }
