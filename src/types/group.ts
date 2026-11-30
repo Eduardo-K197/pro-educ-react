@@ -40,7 +40,7 @@ export type IGroupItem = {
   name: string;
   groupAdmin: GroupAdminRelation[];
   groupSchool: GroupSchoolRelation[];
-  active?: string;
+  active?: boolean;
 };
 
 export interface GroupAdminRelation {

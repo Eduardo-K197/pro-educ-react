@@ -21,9 +21,10 @@ import { DashboardContent } from 'src/layouts/dashboard';
 
 import { Iconify } from 'src/components/iconify';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs'; // Adicione useMemo
-import { ActiveStatusControl } from 'src/components/active-status/active-status-control';
 import { toast } from 'sonner';
 import { GroupService } from '@/services/group';
+
+import { ActiveStatusControl } from 'src/components/active-status/active-status-control';
 
 import { GroupQuickEdit } from '../group-quick-edit-form';
 import { GroupQuickAddAdmin } from '../group-quick-add-admin';
@@ -135,7 +136,7 @@ export function GroupDetailsView({ group, adminList, schoolList }: Props) {
         ]}
         action={
           <Stack sx={{display: 'flex', flexDirection: 'row', gap: 3, alignItems: 'center'}}>
-            <ActiveStatusControl target="group" id={group.id} name={group.name} active={(group as any).active} />
+            <ActiveStatusControl target="group" id={group.id} name={group.name} active={group.active} />
             <Button
               variant="outlined"
               startIcon={<Iconify icon="solar:pen-bold" />}

@@ -16,7 +16,7 @@ const EMPTY: Modules = { finance: false, crm: false, intelligence: false, learni
 const CHANGED_EVENT = 'proeduc:school-modules-changed';
 const cache = new Map<string, Promise<Modules>>();
 
-function currentSchoolId() {
+export function currentSchoolId() {
   if (typeof window === 'undefined') return null;
   return sessionStorage.getItem(STORAGE_KEYS.schoolId);
 }
@@ -28,7 +28,8 @@ function fetchModules(schoolId: string): Promise<Modules> {
       .then((res) => ({ ...EMPTY, ...res.modules }))
       .catch(() => {
         cache.delete(schoolId);
-        return EMPTY;
+        // Falha ao consultar: o Finance (ligado por padrão) continua visível; a API ainda barra se estiver desligado.
+        return { ...EMPTY, finance: true };
       });
     cache.set(schoolId, pending);
   }
