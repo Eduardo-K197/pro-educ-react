@@ -106,6 +106,7 @@ const NAV = [
   { label: 'Como funciona', href: '#como-funciona' },
   { label: 'Integrações', href: '#integracoes' },
   { label: 'Perguntas', href: '#faq' },
+  { label: 'Ajuda', href: '/ajuda' },
 ];
 
 const float = keyframes`

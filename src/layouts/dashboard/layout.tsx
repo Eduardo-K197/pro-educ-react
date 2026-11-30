@@ -5,10 +5,13 @@ import type { Theme, SxProps, Breakpoint } from '@mui/material/styles';
 
 import Box from '@mui/material/Box';
 import Alert from '@mui/material/Alert';
+import Tooltip from '@mui/material/Tooltip';
 import { useTheme } from '@mui/material/styles';
+import IconButton from '@mui/material/IconButton';
 
 import { useBoolean } from 'src/hooks/use-boolean';
 
+import { Iconify } from 'src/components/iconify';
 import { useSettingsContext } from 'src/components/settings';
 
 import { useAuthContext } from 'src/auth/hooks';
@@ -165,6 +168,12 @@ export function DashboardLayout({ sx, children, header, data }: DashboardLayoutP
               <Box display="flex" alignItems="center" gap={{ xs: 0, sm: 0.75 }}>
                 {/* -- Searchbar -- */}
                 <Searchbar data={navData} sx={{ bgcolor: { sm: 'rgba(255,255,255,0.12)' } }} />
+                {/* -- Central de Ajuda -- */}
+                <Tooltip title="Central de Ajuda">
+                  <IconButton component="a" href="/ajuda" target="_blank" rel="noopener" aria-label="Central de Ajuda">
+                    <Iconify icon="solar:question-circle-bold-duotone" width={24} />
+                  </IconButton>
+                </Tooltip>
                 {/* -- Theme toggle -- */}
                 <SettingsButton />
                 {/* -- Account -- */}

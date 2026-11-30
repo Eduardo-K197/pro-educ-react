@@ -40,6 +40,9 @@ function StudentHeader() {
             </Typography>
           </Stack>
         </Box>
+        <IconButton component="a" href="/ajuda" target="_blank" rel="noopener" aria-label="Central de Ajuda">
+          <Iconify icon="solar:question-circle-bold-duotone" />
+        </IconButton>
         {me && (
           <>
             <Typography variant="body2" noWrap sx={{ display: { xs: 'none', sm: 'block' }, maxWidth: 220 }}>

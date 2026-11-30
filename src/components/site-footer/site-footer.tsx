@@ -19,6 +19,7 @@ type Props = {
 };
 
 const LEGAL_LINKS = [
+  { label: 'Central de Ajuda', href: '/ajuda' },
   { label: 'Política de Privacidade', href: '/privacidade' },
   { label: 'Termos de Uso', href: '/termos' },
 ];
@@ -97,7 +98,7 @@ export function SiteFooter({ variant = 'full', sx }: Props) {
             </Stack>
             <Stack spacing={1.25}>
               <Typography variant="overline" component="p" sx={{ color: 'text.disabled' }}>
-                Legal
+                Ajuda e legal
               </Typography>
               {LEGAL_LINKS.map((l) => (
                 <Link key={l.href} href={l.href} color="text.primary" underline="hover" variant="body2">

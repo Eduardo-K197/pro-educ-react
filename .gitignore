@@ -41,3 +41,6 @@ tsconfig.tsbuildinfo
 # Playwright artifacts
 test-results/
 playwright-report/
+
+# Vídeos da Central de Ajuda (publicados direto no servidor)
+public/docs/videos/
