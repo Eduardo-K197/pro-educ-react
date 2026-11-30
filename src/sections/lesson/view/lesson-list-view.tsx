@@ -63,7 +63,7 @@ export function LessonListView() {
   const [classrooms,setClassrooms]=useState<{id:string;name:string}[]>([]);
   const [teachers,setTeachers]=useState<{id:string;name:string}[]>([]);
   useEffect(()=>{setDraft(search);},[search]);
-  useEffect(()=>{const controller=new AbortController();ClassroomService.list({hasPagination:false},{signal:controller.signal}).then(data=>setClassrooms(data.classrooms??[])).catch(()=>{});TeacherService.list({hasPagination:false},{signal:controller.signal}).then(data=>setTeachers(data.teachers??[])).catch(()=>{});return()=>controller.abort();},[]);
+  useEffect(()=>{const controller=new AbortController();ClassroomService.list({hasPagination:false},{signal:controller.signal}).then(data=>setClassrooms(data.classrooms??[])).catch(()=>{});if(!isTeacher)TeacherService.list({hasPagination:false},{signal:controller.signal}).then(data=>setTeachers(data.teachers??[])).catch(()=>{});return()=>controller.abort();},[isTeacher]);
 
 
   useEffect(() => {
@@ -156,7 +156,7 @@ export function LessonListView() {
             <Box display="grid" gridTemplateColumns={{xs:'1fr',sm:'1fr 1fr',lg:'2fr 1fr 1fr'}} gap={2}>
               <TextField size="small" label="Buscar aula" placeholder="Descrição, turma ou professor" value={draft} onChange={event=>setDraft(event.target.value)}/>
               <TextField select size="small" label="Turma" value={classroomId} onChange={event=>write({classroomId:event.target.value})}><MenuItem value="">Todas as turmas</MenuItem>{classrooms.map(item=><MenuItem key={item.id} value={item.id}>{item.name}</MenuItem>)}</TextField>
-              <TextField select size="small" label="Professor" value={teacherId} onChange={event=>write({teacherId:event.target.value})}><MenuItem value="">Todos os professores</MenuItem>{teachers.map(item=><MenuItem key={item.id} value={item.id}>{item.name}</MenuItem>)}</TextField>
+              {!isTeacher&&<TextField select size="small" label="Professor" value={teacherId} onChange={event=>write({teacherId:event.target.value})}><MenuItem value="">Todos os professores</MenuItem>{teachers.map(item=><MenuItem key={item.id} value={item.id}>{item.name}</MenuItem>)}</TextField>}
               <TextField select size="small" label="Situação da aula" value={status} onChange={event=>write({status:event.target.value})}><MenuItem value="">Todas</MenuItem>{['Agendada','Realizada','Cancelada'].map(value=><MenuItem key={value} value={value}>{value}</MenuItem>)}</TextField>
               <TextField size="small" type="date" label="Aulas de" InputLabelProps={{shrink:true}} value={dateFrom} onChange={event=>write({dateFrom:event.target.value})} error={invalidDates}/>
               <TextField size="small" type="date" label="Aulas até" InputLabelProps={{shrink:true}} value={dateTo} onChange={event=>write({dateTo:event.target.value})} error={invalidDates}/>
