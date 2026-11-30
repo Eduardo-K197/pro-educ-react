@@ -117,7 +117,6 @@ export function TeacherNewEditForm({ currentTeacher }: Props) {
         if (data.birthDate) fd.append('birthDate', data.birthDate);
         if (data.startDate) fd.append('startDate', data.startDate);
         if (data.hourlyProfit !== undefined) fd.append('hourlyProfit', String(data.hourlyProfit));
-        if (data.password) fd.append('password', data.password);
         if (data.observations) fd.append('observations', data.observations);
         selectedCourseIds.forEach((id) => fd.append('courses', id));
         if (selectedFile) fd.append('picture', selectedFile);
@@ -138,7 +137,6 @@ export function TeacherNewEditForm({ currentTeacher }: Props) {
           startDate: data.startDate || undefined,
           hourlyProfit: data.hourlyProfit,
           observations: data.observations || undefined,
-          password: data.password || undefined,
         };
         if (isEdit && currentTeacher) {
           await TeacherService.update(currentTeacher.id, payload);
@@ -199,12 +197,6 @@ export function TeacherNewEditForm({ currentTeacher }: Props) {
                 label="Observações"
                 multiline
                 rows={3}
-              />
-
-              <Field.Text
-                name="password"
-                label={isEdit ? 'Nova senha (deixe em branco para não alterar)' : 'Senha inicial (opcional)'}
-                type="password"
               />
 
               {/* Cursos */}
