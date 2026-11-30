@@ -5,7 +5,9 @@ import type { MyLesson, MyCourse, MyFeedback, MyAssessment, MyCourseDetail, Cert
 import { useRef, useState, useEffect, useCallback } from 'react';
 
 import Box from '@mui/material/Box';
+import Tab from '@mui/material/Tab';
 import Card from '@mui/material/Card';
+import Tabs from '@mui/material/Tabs';
 import Stack from '@mui/material/Stack';
 import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
@@ -31,6 +33,7 @@ import { useStudentSession } from '../student-session';
 import { StudentProgressBar } from '../student-progress-bar';
 import { usePlayerWatch, useVideoElementWatch } from '../use-player-watch';
 import { fBytes, fDuration, LESSON_TYPE_ICON } from '../../learning/utils';
+import { CourseInfoCard, LessonComments, CourseRankingCard } from '../student-social';
 
 // ----------------------------------------------------------------------
 
@@ -111,6 +114,7 @@ export function StudentCoursesView() {
 export function StudentCourseView({ id }: { id: string }) {
   const loader = useCallback(() => StudentLearningApi.course(id), [id]);
   const { data, error, loading } = useLoad<MyCourseDetail>(loader);
+  const [tab, setTab] = useState<'content' | 'ranking' | 'about'>('content');
 
   if (loading) return <Loading />;
   if (error || !data) {
@@ -136,6 +140,17 @@ export function StudentCourseView({ id }: { id: string }) {
         )}
       </Box>
 
+      <Tabs value={tab} onChange={(_, v) => setTab(v)} variant="fullWidth" sx={{ borderBottom: 1, borderColor: 'divider' }}>
+        <Tab value="content" label="Aulas" icon={<Iconify icon="solar:play-circle-bold-duotone" />} iconPosition="start" />
+        <Tab value="ranking" label="Ranking" icon={<Iconify icon="solar:cup-star-bold-duotone" />} iconPosition="start" />
+        <Tab value="about" label="Sobre" icon={<Iconify icon="solar:info-circle-bold-duotone" />} iconPosition="start" />
+      </Tabs>
+
+      {tab === 'ranking' && <CourseRankingCard courseId={id} />}
+      {tab === 'about' && <CourseInfoCard courseId={id} />}
+
+      {tab === 'content' && (
+      <>
       <Card sx={{ p: { xs: 2, sm: 3 } }}>
         <StudentProgressBar percent={data.percent} completed={data.completedLessons} total={data.totalLessons} required={data.requiredLessons} completedRequired={data.completedRequiredLessons} />
         {data.nextLessonId && (
@@ -211,6 +226,8 @@ export function StudentCourseView({ id }: { id: string }) {
 
       <CourseAssessments courseId={id} />
       <CourseFeedback courseId={id} />
+      </>
+      )}
     </Stack>
   );
 }
@@ -412,7 +429,7 @@ export function StudentLessonView({ id }: { id: string }) {
     <Stack spacing={2}>
       <Box>
         <BackLink href={paths.student.course(lesson.course.id)} label={lesson.course.name} />
-        <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+        <Typography variant="caption" component="div" sx={{ color: 'text.secondary' }}>
           {lesson.module.title} · Aula {lesson.position} de {lesson.totalLessons}
         </Typography>
         <Typography variant="h5">{lesson.title}</Typography>
@@ -455,7 +472,25 @@ export function StudentLessonView({ id }: { id: string }) {
         </Box>
       )}
 
-      {lesson.file && (
+      {lesson.file && fileMedia(lesson.file) === 'video' && (
+        <Box
+          component="video"
+          ref={lesson.type === 'video' ? undefined : videoRef}
+          src={lesson.file.url}
+          controls
+          playsInline
+          preload="metadata"
+          controlsList="nodownload"
+          onContextMenu={(e: React.MouseEvent) => e.preventDefault()}
+          sx={{ width: 1, borderRadius: 1.5, bgcolor: 'common.black', aspectRatio: '16 / 9' }}
+        />
+      )}
+      {lesson.file && fileMedia(lesson.file) === 'audio' && <Box component="audio" src={lesson.file.url} controls preload="metadata" sx={{ width: 1 }} />}
+      {lesson.file && fileMedia(lesson.file) === 'image' && (
+        <Box component="img" src={lesson.file.url} alt={lesson.file.name} sx={{ width: 1, borderRadius: 1.5 }} />
+      )}
+
+      {lesson.file && fileMedia(lesson.file) !== 'video' && (
         <Card sx={{ p: 2 }}>
           <Stack direction="row" spacing={1.5} alignItems="center">
             <Iconify icon="solar:file-text-bold-duotone" width={32} sx={{ color: 'primary.main', flexShrink: 0 }} />
@@ -467,8 +502,14 @@ export function StudentLessonView({ id }: { id: string }) {
                 {fBytes(lesson.file.size)}
               </Typography>
             </Box>
-            <Button variant="contained" href={lesson.file.url} target="_blank" rel="noopener" startIcon={<Iconify icon="solar:download-minimalistic-bold" />}>
-              Baixar
+            <Button
+              variant="contained"
+              href={lesson.file.url}
+              target="_blank"
+              rel="noopener"
+              startIcon={<Iconify icon={fileMedia(lesson.file) === 'pdf' ? 'solar:eye-bold' : 'solar:download-minimalistic-bold'} />}
+            >
+              {fileMedia(lesson.file) === 'pdf' ? 'Abrir' : 'Baixar'}
             </Button>
           </Stack>
         </Card>
@@ -523,6 +564,19 @@ export function StudentLessonView({ id }: { id: string }) {
           </Button>
         )}
       </Card>
+
+      <LessonComments lessonId={lesson.id} />
     </Stack>
   );
+}
+
+/** Arquivo da aula que dá para mostrar na própria tela (vídeo enviado como arquivo toca no player). */
+function fileMedia(file: { name: string; mime: string | null }): 'video' | 'audio' | 'image' | 'pdf' | null {
+  const mime = file.mime ?? '';
+  const ext = file.name.split('.').pop()?.toLowerCase() ?? '';
+  if (mime.startsWith('video/') || ['mp4', 'mov', 'm4v', 'webm'].includes(ext)) return 'video';
+  if (mime.startsWith('audio/') || ['mp3', 'm4a'].includes(ext)) return 'audio';
+  if (mime.startsWith('image/') || ['png', 'jpg', 'jpeg', 'webp'].includes(ext)) return 'image';
+  if (mime === 'application/pdf' || ext === 'pdf') return 'pdf';
+  return null;
 }

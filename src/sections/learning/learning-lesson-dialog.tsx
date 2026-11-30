@@ -214,7 +214,22 @@ export function LearningLessonDialog({ open, lesson, media, onClose, onSubmit }:
               <Stack direction="row" spacing={2} alignItems="center" flexWrap="wrap">
                 <Button component="label" variant="outlined" startIcon={<Iconify icon="eva:cloud-upload-fill" />}>
                   {hasFile ? 'Trocar arquivo' : 'Escolher arquivo'}
-                  <input hidden type="file" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+                  <input
+                    hidden
+                    type="file"
+                    onChange={(e) => {
+                      const picked = e.target.files?.[0] ?? null;
+                      // Vídeo escolhido como "Arquivo": vira aula de vídeo (toca no player em vez de baixar).
+                      if (picked && canUploadVideo && isAcceptedVideo(picked)) {
+                        setType('video');
+                        setVideoSource('upload');
+                        setVideoFile(picked);
+                        setFile(null);
+                        return;
+                      }
+                      setFile(picked);
+                    }}
+                  />
                 </Button>
                 <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                   {file ? `${file.name} (${fBytes(file.size)})` : lesson?.file ? `${lesson.file.name} ${fBytes(lesson.file.size)}` : 'Nenhum arquivo'}

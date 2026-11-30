@@ -175,6 +175,12 @@ export const StudentLearningApi = {
   certificate: (courseId: string) => data<CertificateStatus>(studentAxios.get(`/learning/me/courses/${courseId}/certificate`)),
   issueCertificate: (courseId: string) =>
     data<{ certificateId: number; created: boolean }>(studentAxios.post(`/learning/me/courses/${courseId}/certificate`)),
+  comments: (lessonId: string) => data<LessonComment[]>(studentAxios.get(`/learning/me/lessons/${lessonId}/comments`)),
+  comment: (lessonId: string, body: string, parentId?: string | null) =>
+    data<LessonComment[]>(studentAxios.post(`/learning/me/lessons/${lessonId}/comments`, { body, parentId })),
+  deleteComment: (commentId: string) => data<{ ok: true }>(studentAxios.delete(`/learning/me/comments/${commentId}`)),
+  ranking: (courseId: string) => data<CourseRanking>(studentAxios.get(`/learning/me/courses/${courseId}/ranking`)),
+  info: (courseId: string) => data<CourseInfo>(studentAxios.get(`/learning/me/courses/${courseId}/info`)),
   /** Abre o PDF numa aba (o download precisa do token, então vem como blob). */
   openCertificate: async (certificateId: number) => {
     const res = await studentAxios.get(`/learning/me/certificates/${certificateId}/pdf`, { responseType: 'blob' });
@@ -239,3 +245,49 @@ export type MyAttempt = {
 };
 
 export type CertificateStatus = { eligible: boolean; percent: number; certificateId: number | null; subscriptionId: string };
+
+export type LessonCommentItem = {
+  id: string;
+  parentId: string | null;
+  body: string;
+  authorName: string;
+  /** student | teacher | staff */
+  authorType: string;
+  createdAt: string;
+  mine: boolean;
+  canDelete: boolean;
+};
+export type LessonComment = LessonCommentItem & { replies: LessonCommentItem[] };
+
+export type RankingRow = {
+  position: number;
+  name: string;
+  me: boolean;
+  lessonsDone: number;
+  assessmentsDone: number;
+  averagePercent: number | null;
+  points: number;
+};
+export type CourseRanking = {
+  classroomName: string | null;
+  total: number;
+  totalLessons: number;
+  rules: { lessonPoints: number; assessmentMaxPoints: number };
+  me: RankingRow;
+  top: RankingRow[];
+};
+
+export type CourseInfo = {
+  course: { id: string; name: string; description: string | null; workload: number | null };
+  classroomName: string | null;
+  startAt: string | null;
+  endAt: string | null;
+  teachers: string[];
+  moduleCount: number;
+  lessonCount: number;
+  videoCount: number;
+  fileCount: number;
+  textCount: number;
+  totalDurationSec: number;
+  commentCount: number;
+};

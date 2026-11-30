@@ -31,6 +31,7 @@ import { ConfirmDialog } from 'src/components/custom-dialog';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 
 import { LearningProgressTab } from '../learning-progress-tab';
+import { LearningCommentsTab } from '../learning-comments-tab';
 import { LearningModuleDialog } from '../learning-module-dialog';
 import { LearningAssessmentsTab } from '../learning-assessments-tab';
 import { LearningVideoUploadDialog } from '../learning-video-upload-dialog';
@@ -53,7 +54,7 @@ const errorMessage = (err: any, fallback: string) => err?.message || fallback;
 export function LearningCourseView({ id }: { id: string }) {
   const [tree, setTree] = useState<LearningCourseTree | null>(null);
   const [loading, setLoading] = useState(true);
-  const [tab, setTab] = useState<'content' | 'assessments' | 'progress'>('content');
+  const [tab, setTab] = useState<'content' | 'assessments' | 'progress' | 'comments'>('content');
   const [media, setMedia] = useState<LearningMediaConfig | null>(null);
   const [uploadLesson, setUploadLesson] = useState<LearningLesson | null>(null);
 
@@ -208,10 +209,12 @@ export function LearningCourseView({ id }: { id: string }) {
         <Tab value="content" label="Conteúdo" />
         <Tab value="assessments" label="Avaliações" />
         <Tab value="progress" label="Progresso por turma" />
+        <Tab value="comments" label="Dúvidas dos alunos" />
       </Tabs>
 
       {tab === 'progress' && <LearningProgressTab classrooms={tree.classrooms} />}
       {tab === 'assessments' && <LearningAssessmentsTab courseId={id} />}
+      {tab === 'comments' && <LearningCommentsTab courseId={id} />}
 
       {tab === 'content' && !tree.modules.length && (
         <EmptyContent filled title="Nenhum módulo ainda" description={canEdit ? 'Crie o primeiro módulo do curso.' : undefined} sx={{ py: 10 }} />
