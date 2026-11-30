@@ -12,6 +12,7 @@ import { paths } from 'src/routes/paths';
 import { RouterLink } from 'src/routes/components';
 
 import { Iconify } from 'src/components/iconify';
+import { BrandMark } from 'src/components/brand';
 import { SiteFooter } from 'src/components/site-footer';
 
 import { StudentTermsGate } from './student-terms-gate';
@@ -29,7 +30,7 @@ function StudentHeader() {
           href={me ? paths.student.root : paths.student.signIn}
           sx={{ display: 'flex', alignItems: 'center', gap: 1, color: 'text.primary', textDecoration: 'none', flex: 1, minWidth: 0 }}
         >
-          <Iconify icon="solar:book-bookmark-bold-duotone" width={28} sx={{ color: 'primary.main', flexShrink: 0 }} />
+          <BrandMark size={30} title="ProEduc" />
           <Stack sx={{ minWidth: 0 }}>
             <Typography variant="subtitle1" noWrap>
               {me?.school.name || 'ProEduc'}

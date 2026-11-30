@@ -9,6 +9,7 @@ import Button from '@mui/material/Button';
 import Container from '@mui/material/Container';
 import Typography from '@mui/material/Typography';
 
+import { BrandLogo } from 'src/components/brand';
 import { Iconify } from 'src/components/iconify';
 import { SITE, SiteFooter } from 'src/components/site-footer';
 
@@ -33,11 +34,8 @@ export function LegalPageView({ doc }: { doc: LegalDoc }) {
         }}
       >
         <Container maxWidth="md" sx={{ py: 1.5, display: 'flex', alignItems: 'center', gap: 1 }}>
-          <Link href="/" underline="none" color="text.primary" sx={{ display: 'flex', alignItems: 'center', gap: 1, flex: 1 }}>
-            <Box component="img" src="/logo/logo-single.svg" alt="ProEduc" width={28} height={28} />
-            <Typography variant="subtitle1" component="span" sx={{ fontWeight: 800 }}>
-              {SITE.name}
-            </Typography>
+          <Link href="/" underline="none" aria-label="ProEduc, página inicial" sx={{ display: 'flex', alignItems: 'center', flex: 1 }}>
+            <BrandLogo size={30} />
           </Link>
           <Button href={doc.other.href} size="small" color="inherit">
             {doc.other.label}

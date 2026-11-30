@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 
 import { SITE } from 'src/components/site-footer';
 
+import { FAQ } from 'src/sections/landing/landing-faq';
 import { LandingView } from 'src/sections/landing/landing-view';
 
 // ----------------------------------------------------------------------
@@ -50,6 +51,10 @@ const JSON_LD = {
       publisher: { '@id': `${SITE.url}/#organization` },
       author: { '@type': 'Person', name: SITE.developer.name, url: SITE.developer.url },
       featureList: ['Gestão escolar', 'Financeiro escolar', 'Atendimento pelo WhatsApp', 'Inteligência artificial', 'EAD e área do aluno', 'Captação e retenção'],
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: FAQ.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
     },
   ],
 };

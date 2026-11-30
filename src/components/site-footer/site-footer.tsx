@@ -7,6 +7,7 @@ import Divider from '@mui/material/Divider';
 import Container from '@mui/material/Container';
 import Typography from '@mui/material/Typography';
 
+import { BrandLogo } from '../brand';
 import { SITE } from './site-config';
 
 // ----------------------------------------------------------------------
@@ -74,12 +75,9 @@ export function SiteFooter({ variant = 'full', sx }: Props) {
       <Container maxWidth="lg" sx={{ py: { xs: 5, md: 7 } }}>
         <Stack direction={{ xs: 'column', md: 'row' }} spacing={{ xs: 4, md: 8 }} justifyContent="space-between">
           <Stack spacing={1.5} sx={{ maxWidth: 360 }}>
-            <Stack direction="row" spacing={1} alignItems="center">
-              <Box component="img" src="/logo/logo-single.svg" alt="ProEduc" width={32} height={32} />
-              <Typography variant="h6" component="p" sx={{ fontWeight: 800 }}>
-                {SITE.name}
-              </Typography>
-            </Stack>
+            <Link href="/" underline="none" aria-label="ProEduc, página inicial" sx={{ alignSelf: 'flex-start' }}>
+              <BrandLogo size={34} />
+            </Link>
             <Typography variant="body2" sx={{ color: 'text.secondary' }}>
               Plataforma de gestão escolar com financeiro, atendimento por WhatsApp, EAD e inteligência artificial em um só lugar.
             </Typography>
