@@ -179,6 +179,9 @@ export const StudentLearningApi = {
   comment: (lessonId: string, body: string, parentId?: string | null) =>
     data<LessonComment[]>(studentAxios.post(`/learning/me/lessons/${lessonId}/comments`, { body, parentId })),
   deleteComment: (commentId: string) => data<{ ok: true }>(studentAxios.delete(`/learning/me/comments/${commentId}`)),
+  terms: () => data<TermsStatus>(studentAxios.get('/learning/me/terms')),
+  acceptTerms: (version: string) => data<TermsStatus>(studentAxios.post('/learning/me/terms/accept', { version })),
+  reportComment: (commentId: string) => data<{ ok: true; hidden: boolean }>(studentAxios.post(`/learning/me/comments/${commentId}/report`)),
   tutorStatus: () => data<{ enabled: boolean }>(studentAxios.get('/learning/me/tutor')),
   askTutor: (lessonId: string, question: string, history: { role: 'user' | 'assistant'; content: string }[]) =>
     data<TutorAnswer>(studentAxios.post(`/learning/me/lessons/${lessonId}/tutor`, { question, history }, { timeout: 60_000 })),
@@ -296,3 +299,5 @@ export type CourseInfo = {
 };
 
 export type TutorAnswer = { answer: string; sources: { title: string; url: string }[]; searched: boolean; cached: boolean };
+
+export type TermsStatus = { version: string; acceptedVersion: string | null; acceptedAt: string | null; required: boolean };

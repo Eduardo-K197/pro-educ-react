@@ -53,15 +53,18 @@ type CommentApi = {
   list: (lessonId: string) => Promise<LessonComment[]>;
   send: (lessonId: string, body: string, parentId?: string | null) => Promise<LessonComment[]>;
   remove: (commentId: string) => Promise<unknown>;
+  /** Só na área do aluno: denunciar comentário ofensivo. */
+  report?: (commentId: string) => Promise<{ hidden: boolean }>;
 };
 
 const studentApi: CommentApi = {
   list: StudentLearningApi.comments,
   send: StudentLearningApi.comment,
   remove: StudentLearningApi.deleteComment,
+  report: StudentLearningApi.reportComment,
 };
 
-function CommentRow({ item, onReply, onDelete, dense }: { item: LessonCommentItem; onReply?: () => void; onDelete: () => void; dense?: boolean }) {
+function CommentRow({ item, onReply, onDelete, onReport, dense }: { item: LessonCommentItem; onReply?: () => void; onDelete: () => void; onReport?: () => void; dense?: boolean }) {
   const staff = item.authorType !== 'student';
   return (
     <Stack direction="row" spacing={1.5} alignItems="flex-start">
@@ -88,6 +91,11 @@ function CommentRow({ item, onReply, onDelete, dense }: { item: LessonCommentIte
           {item.canDelete && (
             <Button size="small" color="inherit" onClick={onDelete} sx={{ color: 'text.secondary' }}>
               Apagar
+            </Button>
+          )}
+          {onReport && !item.mine && (
+            <Button size="small" color="inherit" onClick={onReport} sx={{ color: 'text.disabled' }} startIcon={<Iconify icon="solar:flag-bold" width={14} />}>
+              Denunciar
             </Button>
           )}
         </Stack>
@@ -159,6 +167,17 @@ export function LessonComments({ lessonId, api = studentApi, title = 'Dúvidas e
     setReplyTo(null);
   };
 
+  const report = async (id: string) => {
+    if (!api.report) return;
+    try {
+      const r = await api.report(id);
+      toast.success(r.hidden ? 'Comentário escondido após denúncias. Obrigado!' : 'Denúncia enviada. Obrigado por ajudar a manter o respeito!');
+      if (r.hidden) load();
+    } catch (err: any) {
+      toast.error(err?.message || 'Não foi possível denunciar');
+    }
+  };
+
   const remove = async (id: string) => {
     try {
       await api.remove(id);
@@ -179,6 +198,12 @@ export function LessonComments({ lessonId, api = studentApi, title = 'Dúvidas e
       </Stack>
 
       <CommentBox placeholder="Escreva sua dúvida ou comentário sobre esta aula..." onSend={(b) => send(b)} />
+      <Typography variant="caption" sx={{ display: 'block', mt: 1, color: 'text.disabled' }}>
+        Seja respeitoso. Ofensas e dados pessoais (CPF, telefone, e-mail) são bloqueados automaticamente.{' '}
+        <a href="/termos" target="_blank" rel="noopener">
+          Regras de uso
+        </a>
+      </Typography>
 
       {items === null && (
         <Box sx={{ py: 3, display: 'flex', justifyContent: 'center' }}>
@@ -194,11 +219,16 @@ export function LessonComments({ lessonId, api = studentApi, title = 'Dúvidas e
       <Stack spacing={2.5} sx={{ mt: items?.length ? 3 : 0 }} divider={<Divider flexItem sx={{ borderStyle: 'dashed' }} />}>
         {items?.map((c) => (
           <Box key={c.id}>
-            <CommentRow item={c} onReply={() => setReplyTo(replyTo === c.id ? null : c.id)} onDelete={() => remove(c.id)} />
+            <CommentRow
+              item={c}
+              onReply={() => setReplyTo(replyTo === c.id ? null : c.id)}
+              onDelete={() => remove(c.id)}
+              onReport={api.report ? () => report(c.id) : undefined}
+            />
             {(c.replies.length > 0 || replyTo === c.id) && (
               <Stack spacing={1.5} sx={{ mt: 1.5, pl: { xs: 3, sm: 6 }, borderLeft: (t) => `2px solid ${t.palette.divider}`, ml: 2 }}>
                 {c.replies.map((r) => (
-                  <CommentRow key={r.id} item={r} onDelete={() => remove(r.id)} dense />
+                  <CommentRow key={r.id} item={r} onDelete={() => remove(r.id)} onReport={api.report ? () => report(r.id) : undefined} dense />
                 ))}
                 {replyTo === c.id && (
                   <CommentBox autoFocus placeholder={`Responder a ${c.mine ? 'você' : c.authorName}...`} onSend={(b) => send(b, c.id)} onCancel={() => setReplyTo(null)} />

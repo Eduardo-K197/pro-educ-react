@@ -179,14 +179,17 @@ export function LessonTutor({ lessonId, lessonTitle }: { lessonId: string; lesso
               ask(question);
             }
           }}
-          inputProps={{ maxLength: 600 }}
+          inputProps={{ maxLength: 2000 }}
         />
         <IconButton color="primary" disabled={!question.trim() || asking} onClick={() => ask(question)} sx={{ bgcolor: 'primary.lighter' }}>
           <Iconify icon="solar:plain-bold" />
         </IconButton>
       </Stack>
       <Typography variant="caption" sx={{ display: 'block', mt: 1, color: 'text.disabled' }}>
-        A IA pode errar. Confira com o professor em caso de dúvida.
+        A IA pode errar: confira com o professor em caso de dúvida. Não envie dados pessoais; eles são mascarados antes de ir para a IA.{' '}
+        <a href="/privacidade" target="_blank" rel="noopener">
+          Privacidade
+        </a>
       </Typography>
     </Card>
   );
