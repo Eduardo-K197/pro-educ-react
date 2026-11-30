@@ -1,6 +1,6 @@
 // ----------------------------------------------------------------------
 // Central de Ajuda pública: categorias e artigos (pt-BR). Os rótulos seguem as
-// telas reais do ProEduc. Vídeos: /docs/videos/<slug>-web.mp4 + <slug>.jpg.
+// telas reais do ProEduc. Vídeos: um por módulo em /docs/videos/<modulo>-web.mp4 (+ .jpg), aberto no capítulo do artigo.
 
 export type HelpStep = { title: string; text: string };
 
@@ -568,8 +568,36 @@ export function articleHref(a: Pick<HelpArticle, 'category' | 'slug'>) {
   return `/ajuda/${a.category}/${a.slug}`;
 }
 
+/**
+ * Um vídeo por módulo, com capítulos: cada artigo abre o vídeo do módulo no trecho dele
+ * (#t=segundos). Tempos conforme o manifest.json publicado com os vídeos.
+ */
+export const VIDEO_CHAPTERS: Record<string, { video: string; start: number }> = {
+  'escola-cadastros': { video: 'modulo-gestao', start: 18 },
+  'escola-acesso-do-aluno': { video: 'modulo-gestao', start: 53 },
+  'professor-criar-aula': { video: 'modulo-learning', start: 8 },
+  'professor-avaliacoes': { video: 'modulo-learning', start: 59 },
+  'professor-correcao-e-feedback': { video: 'modulo-learning', start: 102 },
+  'professor-duvidas-e-tutor': { video: 'modulo-learning', start: 132 },
+  'aluno-primeiro-acesso': { video: 'modulo-learning', start: 165 },
+  'aluno-assistir-aula': { video: 'modulo-learning', start: 199 },
+  'aluno-tutor-ia': { video: 'modulo-learning', start: 231 },
+  'aluno-comentarios': { video: 'modulo-learning', start: 266 },
+  'aluno-provas': { video: 'modulo-learning', start: 294 },
+  'aluno-ranking-e-certificado': { video: 'modulo-learning', start: 326 },
+  'escola-financeiro': { video: 'modulo-finance', start: 0 },
+  'chatflow-atendimento': { video: 'modulo-chatflow', start: 0 },
+  'intelligence-agentes': { video: 'modulo-intelligence', start: 0 },
+  'growth-funil': { video: 'modulo-growth', start: 0 },
+  'master-modulos-e-acessos': { video: 'modulo-master', start: 9 },
+  'master-provedores-ia': { video: 'modulo-master', start: 57 },
+};
+
 export function videoUrls(slug: string) {
-  return { src: `/docs/videos/${slug}-web.mp4`, poster: `/docs/videos/${slug}.jpg` };
+  const ch = VIDEO_CHAPTERS[slug];
+  const file = ch?.video ?? slug;
+  const t = ch?.start ? `#t=${ch.start}` : '';
+  return { src: `/docs/videos/${file}-web.mp4${t}`, poster: `/docs/videos/${file}.jpg` };
 }
 
 /** Ordem global (para anterior/próximo). */
