@@ -10,7 +10,8 @@ import { Readable } from 'stream';
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
-const ROOT = path.join(process.cwd(), 'public', 'docs');
+// Pasta de chegada dos vídeos fora do public (o Next memoriza o public no start).
+const ROOT = process.env.DOCS_MEDIA_DIR || path.join(process.cwd(), 'public', 'docs');
 const TYPES: Record<string, string> = { '.mp4': 'video/mp4', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.json': 'application/json', '.vtt': 'text/vtt' };
 
 export async function GET(request: Request, { params }: { params: { path: string[] } }) {
