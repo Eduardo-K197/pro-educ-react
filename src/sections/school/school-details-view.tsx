@@ -17,6 +17,7 @@ import { DashboardContent } from 'src/layouts/dashboard';
 import { toast } from 'src/components/snackbar';
 import { Iconify } from 'src/components/iconify';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
+import { ActiveStatusControl } from 'src/components/active-status/active-status-control';
 
 import { useAuthContext } from 'src/auth/hooks';
 
@@ -119,8 +120,18 @@ export function SchoolDetailsView() {
 
       <Card sx={{ p: 3 }}>
         <Stack spacing={3}>
-          {/* Nome */}
-          <Typography variant="h6">{school.name}</Typography>
+          {/* Nome + situação (master ativa/desativa) */}
+          <Stack direction="row" spacing={2} alignItems="center" flexWrap="wrap">
+            <Typography variant="h6">{school.name}</Typography>
+            <ActiveStatusControl
+              target="school"
+              id={school.id}
+              name={school.name}
+              active={school.active}
+              effectiveActive={school.active !== false && !(school.groups ?? []).some((g: any) => g.active === false || g.active === 0)}
+              readOnly={!isSuperAdmin}
+            />
+          </Stack>
 
           {/* Provedor de pagamentos */}
           {school.paymentProvider === 'cora' ? (

@@ -8,6 +8,8 @@ export interface AdminListItem {
   role?: string;
   createdAt?: string;
   schools?: { id: string; name: string }[];
+  /** Desativado pelo master: não entra no painel. */
+  active?: boolean;
 }
 
 export type IAdminTableFilters = {

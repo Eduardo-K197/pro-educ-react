@@ -27,6 +27,7 @@ import { fDateTime } from 'src/utils/format-time';
 import { Label } from 'src/components/label';
 import { Iconify } from 'src/components/iconify';
 import { usePopover, CustomPopover } from 'src/components/custom-popover';
+import { ActiveStatusControl } from 'src/components/active-status/active-status-control';
 
 type SchoolStatus = 'ok' | 'pending' | 'overdue';
 
@@ -110,6 +111,14 @@ export function SchoolCardItem({ school }: SchoolCardItemProps) {
               <Typography variant="caption" color="text.secondary">
                 Criada em {fDateTime(school.createdAt)}
               </Typography>
+
+              <ActiveStatusControl
+                target="school"
+                id={school.id}
+                name={school.name}
+                active={school.schoolActive ?? school.active}
+                effectiveActive={school.active}
+              />
 
               <Stack direction="row" spacing={1} flexWrap="wrap" alignItems="center">
                 <Label color={statusConfig.color} variant="soft">

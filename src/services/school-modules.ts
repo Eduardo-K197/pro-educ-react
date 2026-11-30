@@ -1,6 +1,6 @@
 import { ApiService } from './api/api';
 
-export type SchoolModuleName = 'crm' | 'intelligence' | 'learning' | 'growth';
+export type SchoolModuleName = 'finance' | 'crm' | 'intelligence' | 'learning' | 'growth';
 
 export type SchoolModuleInfo = {
   module: SchoolModuleName;
@@ -12,7 +12,7 @@ export type SchoolModuleInfo = {
   updatedAt: string | null;
 };
 
-/** Módulos pagos por escola (ChatFlow = crm, Intelligence, Learning, Growth). */
+/** Módulos pagos por escola (Finance, ChatFlow = crm, Intelligence, Learning, Growth). Gestão é sempre incluso. */
 export class SchoolModuleService {
   /** Módulos da escola atual (header school-id). */
   static current(): Promise<{ schoolId: string; modules: Record<SchoolModuleName, boolean> }> {

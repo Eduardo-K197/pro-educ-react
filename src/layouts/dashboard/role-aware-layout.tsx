@@ -64,6 +64,7 @@ export function RoleAwareDashboardLayout({ children }: Props) {
     // Módulos pagos (ChatFlow = crm, Intelligence, Learning, Growth): sem contrato, o item some do menu.
     // O menu Intelligence hoje é o autoatendimento: depende também do CRM.
     const hidden = new Set<string>();
+    if (!modules.finance) hidden.add(paths.dashboard.financial.root);
     if (!modules.crm) hidden.add(paths.dashboard.crm.root);
     if (!modules.crm || !modules.intelligence) hidden.add(paths.dashboard.intelligence.root);
     if (!modules.learning) hidden.add(paths.dashboard.learning.root);
@@ -73,7 +74,7 @@ export function RoleAwareDashboardLayout({ children }: Props) {
       ...section,
       items: section.items.filter((item) => !hidden.has(item.path)),
     }));
-  }, [isTeacher, useAdminNav, modules.crm, modules.intelligence, modules.learning, modules.growth]);
+  }, [isTeacher, useAdminNav, modules.finance, modules.crm, modules.intelligence, modules.learning, modules.growth]);
 
   const handleExitSchool = () => {
     sessionStorage.removeItem(SCHOOL_MODE_KEY);

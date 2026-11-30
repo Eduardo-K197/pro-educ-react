@@ -24,13 +24,15 @@ import { ConfirmDialog } from 'src/components/custom-dialog';
 
 import { useAuthContext } from 'src/auth/hooks';
 
+import { ActiveStatusControl } from 'src/components/active-status/active-status-control';
+
 export function SchoolEmployees({
   schoolId,
   employees,
   onRefresh,
 }: {
   schoolId: string;
-  employees: { id: string; name?: string; email?: string }[];
+  employees: { id: string; name?: string; email?: string; active?: boolean }[];
   onRefresh: () => void;
 }) {
   const { user } = useAuthContext();
@@ -138,11 +140,20 @@ export function SchoolEmployees({
           <Typography variant="body2">
             {employee.name || employee.email || 'Funcionário'}
           </Typography>
-          {canManage && (
-            <Button size="small" color="error" onClick={() => setTarget(employee)}>
-              Remover acesso
-            </Button>
-          )}
+          <Stack direction="row" spacing={1} alignItems="center">
+            <ActiveStatusControl
+              target="employee"
+              id={employee.id}
+              name={employee.name || employee.email}
+              active={employee.active}
+              readOnly={user?.role !== 'superAdmin'}
+            />
+            {canManage && (
+              <Button size="small" color="error" onClick={() => setTarget(employee)}>
+                Remover acesso
+              </Button>
+            )}
+          </Stack>
         </Stack>
       ))}
       <Dialog

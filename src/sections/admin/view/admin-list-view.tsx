@@ -48,6 +48,7 @@ const TABLE_HEAD = [
   { id: 'name', label: 'Nome' },
   { id: 'school', label: 'Escolas', width: 300 },
   { id: 'role', label: 'Tipo', width: 120 },
+  { id: 'active', label: 'Situação', width: 170 },
   { id: '', width: 88 },
 ];
 

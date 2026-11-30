@@ -22,6 +22,7 @@ import { toast } from 'src/components/snackbar';
 
 /** Usado só se a API não mandar a descrição do módulo. */
 const MODULE_HINTS: Record<string, string> = {
+  finance: 'Mensalidades, cobranças, pagamentos, receitas e despesas',
   crm: 'CRM e atendimento pelo WhatsApp',
   growth: 'Captação, funil comercial, recuperação de oportunidades, conversão e retenção de alunos',
 };
@@ -70,6 +71,18 @@ export function SchoolModulesCard({ schoolId }: { schoolId: string }) {
         <CircularProgress size={24} />
       ) : (
         <Stack spacing={1.5}>
+          <Stack direction="row" alignItems="center" spacing={2}>
+            <Switch checked disabled />
+            <Stack sx={{ flex: 1 }}>
+              <Typography variant="subtitle2">ProEduc Gestão</Typography>
+              <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+                Alunos, professores, matrículas, cursos, turmas, frequência e notas
+              </Typography>
+              <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+                Incluso, sempre ativo
+              </Typography>
+            </Stack>
+          </Stack>
           {modules.map((m) => (
             <Stack key={m.module} direction="row" alignItems="center" spacing={2}>
               <Switch checked={m.enabled} disabled={saving === m.module} onChange={(e) => toggle(m, e.target.checked)} />

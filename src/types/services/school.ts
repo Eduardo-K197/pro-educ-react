@@ -37,6 +37,10 @@ export interface SchoolListItem {
   entryOverdueCount: number;
   entryReceivedCount: number;
   entryPendingCount: number;
+  /** Liberada de fato (false se a escola ou um grupo dela estiver desativado). */
+  active?: boolean;
+  /** Situação da própria escola (coluna active). */
+  schoolActive?: boolean;
 }
 
 export type ISchoolItem = {

@@ -18,6 +18,9 @@ import { Label } from 'src/components/label';
 import { Iconify } from 'src/components/iconify';
 import { ConfirmDialog } from 'src/components/custom-dialog';
 import { usePopover, CustomPopover } from 'src/components/custom-popover';
+import { ActiveStatusControl } from 'src/components/active-status/active-status-control';
+
+import { useAuthContext } from 'src/auth/hooks';
 
 import { AdminQuickEditForm } from './admin-quick-edit-form';
 
@@ -42,6 +45,7 @@ export function AdminTableRow({ row, selected, onViewRow, onEditRow, onSelectRow
   const SchoolPopover = usePopover();
 
   const { schools } = row;
+  const { user } = useAuthContext();
 
   return (
     <>
@@ -113,6 +117,16 @@ export function AdminTableRow({ row, selected, onViewRow, onEditRow, onSelectRow
           >
             {({ superAdmin: 'Super Admin', admin: 'Admin', manager: 'Gerente', employee: 'Funcionário', teacher: 'Professor', master: 'Master', user: 'Usuário' } as Record<string, string>)[row.role ?? ''] ?? row.role ?? '—'}
           </Label>
+        </TableCell>
+
+        <TableCell>
+          <ActiveStatusControl
+            target="admin"
+            id={row.id}
+            name={row.name || row.email}
+            active={row.active}
+            readOnly={user?.role !== 'superAdmin'}
+          />
         </TableCell>
 
         <TableCell>

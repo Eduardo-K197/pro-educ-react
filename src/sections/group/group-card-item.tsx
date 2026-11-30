@@ -24,6 +24,7 @@ import { useBoolean } from 'src/hooks/use-boolean';
 
 import { Iconify } from 'src/components/iconify';
 import { usePopover, CustomPopover } from 'src/components/custom-popover';
+import { ActiveStatusControl } from 'src/components/active-status/active-status-control';
 
 interface GroupCardItemProps {
   group: any;
@@ -99,6 +100,13 @@ export function GroupCardItem({ group, onDeleteRow, onRefresh }: GroupCardItemPr
                   label={`${adminCount} ${adminCount === 1 ? 'admin' : 'admins'}`}
                 />
               </Stack>
+              <ActiveStatusControl
+                target="group"
+                id={group?.id}
+                name={group?.name}
+                active={group?.active}
+                onChanged={() => onRefresh?.()}
+              />
             </Stack>
           </Stack>
         </Box>
