@@ -60,6 +60,12 @@ export function RoleAwareDashboardLayout({ children }: Props) {
 
   const nav = useMemo(() => {
     let base = useAdminNav ? navAdmin : navSuperAdmin;
+    // Master (super admin): menu completo sempre — gerenciamento da plataforma + todas as telas da
+    // escola selecionada no seletor do topo (sem precisar entrar em "Acessar escola").
+    if (isSuperAdmin) {
+      const management = navSuperAdmin.filter((section) => section.subheader !== 'Visão geral');
+      base = [...navAdmin, ...management];
+    }
     if (isTeacher) base = navTeacher;
     // Módulos pagos (ChatFlow = crm, Intelligence, Learning, Growth): sem contrato, o item some do menu.
     // O menu Intelligence hoje é o autoatendimento: depende também do CRM.
@@ -69,12 +75,13 @@ export function RoleAwareDashboardLayout({ children }: Props) {
     if (!modules.crm || !modules.intelligence) hidden.add(paths.dashboard.intelligence.root);
     if (!modules.learning) hidden.add(paths.dashboard.learning.root);
     if (!modules.growth) hidden.add(paths.dashboard.growth.root);
-    if (!hidden.size) return base;
+    // O master vê todos os módulos no menu (a tela avisa se a escola selecionada não contratou).
+    if (!hidden.size || isSuperAdmin) return base;
     return base.map((section) => ({
       ...section,
       items: section.items.filter((item) => !hidden.has(item.path)),
     }));
-  }, [isTeacher, useAdminNav, modules.finance, modules.crm, modules.intelligence, modules.learning, modules.growth]);
+  }, [isTeacher, isSuperAdmin, useAdminNav, modules.finance, modules.crm, modules.intelligence, modules.learning, modules.growth]);
 
   const handleExitSchool = () => {
     sessionStorage.removeItem(SCHOOL_MODE_KEY);
