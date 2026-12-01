@@ -12,6 +12,7 @@ import { useRouter, usePathname } from 'src/routes/hooks';
 import { useSchoolModules } from 'src/hooks/use-school-modules';
 
 import { Iconify } from 'src/components/iconify';
+import { IntroVideoDialog } from 'src/components/intro-video/intro-video-dialog';
 
 import { useAuthContext } from 'src/auth/hooks';
 
@@ -119,6 +120,7 @@ export function RoleAwareDashboardLayout({ children }: Props) {
         </Box>
       )}
       {teacherBlocked ? null : children}
+      <IntroVideoDialog />
     </DashboardLayout>
   );
 }
