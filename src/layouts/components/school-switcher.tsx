@@ -127,7 +127,7 @@ export function SchoolSwitcher({ sx }: Props) {
         onClose={popover.onClose}
         slotProps={{ arrow: { placement: 'top-left' } }}
       >
-        <MenuList sx={{ minWidth: 200, p: 0.5 }}>
+        <MenuList sx={{ minWidth: 200, maxHeight: 320, overflowY: 'auto', p: 0.5 }}>
           <Typography
             variant="caption"
             color="text.disabled"

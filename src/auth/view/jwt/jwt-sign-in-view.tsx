@@ -10,10 +10,13 @@ import Link from '@mui/material/Link';
 import Alert from '@mui/material/Alert';
 import Stack from '@mui/material/Stack';
 import Dialog from '@mui/material/Dialog';
+import MenuItem from '@mui/material/MenuItem';
+import MenuList from '@mui/material/MenuList';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import IconButton from '@mui/material/IconButton';
 import LoadingButton from '@mui/lab/LoadingButton';
+import ListItemText from '@mui/material/ListItemText';
 import DialogContent from '@mui/material/DialogContent';
 import InputAdornment from '@mui/material/InputAdornment';
 
@@ -32,7 +35,7 @@ import { Form, Field } from 'src/components/hook-form';
 
 import { useAuthContext } from '../../hooks';
 import { FormHead } from '../../components/form-head';
-import { signInWithPassword } from '../../context/jwt';
+import { signInWithPassword, getUserFromSession } from '../../context/jwt';
 
 // ----------------------------------------------------------------------
 
@@ -55,6 +58,8 @@ function stripHtml(s: string) {
     .trim();
 }
 
+type SchoolChoice = { id: string; name: string };
+
 // ----------------------------------------------------------------------
 
 export function JwtSignInView() {
@@ -65,6 +70,10 @@ export function JwtSignInView() {
   const { checkUserSession } = useAuthContext();
   const [errorMsg, setErrorMsg] = useState('');
   const password = useBoolean();
+
+  // seleção de escola (admin vinculado a mais de uma escola/grupo)
+  const [pendingSchools, setPendingSchools] = useState<SchoolChoice[] | null>(null);
+  const [enteringSchoolId, setEnteringSchoolId] = useState<string | null>(null);
 
   // modal de primeiro login
   const [changePasswordOpen, setChangePasswordOpen] = useState(false);
@@ -84,6 +93,32 @@ export function JwtSignInView() {
     formState: { isSubmitting },
   } = methods;
 
+  // Depois de autenticar (login normal ou troca de senha no primeiro acesso):
+  // se o admin tiver mais de uma escola, pede pra escolher antes de entrar no painel.
+  const proceedAfterLogin = async () => {
+    const session = await getUserFromSession();
+    const schools: any[] = Array.isArray(session?.schools) ? session.schools : [];
+    if (schools.length > 1) {
+      setPendingSchools(
+        schools.map((s: any) => ({ id: s.id, name: s.name ?? s.razaoSocial ?? 'Escola' }))
+      );
+      return;
+    }
+    await checkUserSession?.();
+    router.push(returnTo || CONFIG.auth.redirectPath);
+  };
+
+  const handleChooseSchool = async (school: SchoolChoice) => {
+    setEnteringSchoolId(school.id);
+    try {
+      sessionStorage.setItem(STORAGE_KEYS.schoolId, school.id);
+      await checkUserSession?.();
+      router.push(returnTo || CONFIG.auth.redirectPath);
+    } finally {
+      setEnteringSchoolId(null);
+    }
+  };
+
   const onSubmit = handleSubmit(async (data) => {
     setErrorMsg('');
     try {
@@ -97,8 +132,7 @@ export function JwtSignInView() {
         setChangePasswordError('');
         setChangePasswordOpen(true);
       } else {
-        await checkUserSession?.();
-        router.push(returnTo || CONFIG.auth.redirectPath);
+        await proceedAfterLogin();
       }
     } catch (err: any) {
       const raw = err?.message || String(err);
@@ -119,8 +153,7 @@ export function JwtSignInView() {
         sessionStorage.removeItem(STORAGE_KEYS.mustChangePassword);
       }
       setChangePasswordOpen(false);
-      await checkUserSession?.();
-      router.push(returnTo || CONFIG.auth.redirectPath);
+      await proceedAfterLogin();
     } catch (err: any) {
       const msg =
         err?.response?.data?.error ||
@@ -132,6 +165,33 @@ export function JwtSignInView() {
       setChangingPassword(false);
     }
   };
+
+  if (pendingSchools) {
+    return (
+      <>
+        <FormHead
+          title="Escolha a escola"
+          description="Sua conta tem acesso a mais de uma escola. Selecione em qual deseja entrar."
+        />
+        <MenuList sx={{ maxHeight: 360, overflowY: 'auto', mt: 2 }}>
+          {pendingSchools.map((school) => (
+            <MenuItem
+              key={school.id}
+              onClick={() => handleChooseSchool(school)}
+              disabled={!!enteringSchoolId}
+              sx={{ borderRadius: 1, py: 1.5 }}
+            >
+              <ListItemText
+                primary={school.name}
+                primaryTypographyProps={{ variant: 'subtitle2' }}
+              />
+              {enteringSchoolId === school.id && <Iconify icon="eva:loader-outline" width={18} />}
+            </MenuItem>
+          ))}
+        </MenuList>
+      </>
+    );
+  }
 
   return (
     <>

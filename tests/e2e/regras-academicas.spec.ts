@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import { academicOverview, periodScore } from '../../src/utils/academic-report';
 import { missingStandardPeriods } from '../../src/utils/standard-periods';
 import { buildEntryPayload } from '../../src/utils/financial';
+import { entryPunctuality } from '../../src/utils/punctuality';
 
 const grade = (value: number, weight = 1, periodId?: string) => ({ id: String(value), studentId: 1, subjectId: 'math', value, weight, periodId });
 
@@ -34,4 +35,10 @@ test('Parcelamento não arredonda centavos nem aceita desconto maior que a parce
   expect(() => buildEntryPayload({ ...base, value: 100 })).toThrow(/dividido igualmente/);
   expect(() => buildEntryPayload({ ...base, value: 300.001 })).toThrow(/duas casas decimais/);
   expect(() => buildEntryPayload({ ...base, discount: 100 })).toThrow(/menor que o valor de cada parcela/);
+});
+
+test('Desconto de boleto Cora informa o limite do dia anterior ao vencimento', () => {
+  const entry: any = { value: 140, originalValue: 140, source: 'cora', dueDate: '2026-07-10', discount: { value: 20, type: 'FIXED' } };
+  expect(entryPunctuality(entry)).toMatchObject({ originalValue: 140, discountValue: 20, discountedValue: 120, deadline: '2026-07-09' });
+  expect(entryPunctuality({ ...entry, source: 'asaas' })).toMatchObject({ deadline: '2026-07-10' });
 });
