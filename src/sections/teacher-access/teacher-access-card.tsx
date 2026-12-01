@@ -46,6 +46,7 @@ export function TeacherAccessCard({ teacherId }: { teacherId: string }) {
   const [inviteOpen, setInviteOpen] = useState(false);
   const [revokeOpen, setRevokeOpen] = useState(false);
   const [email, setEmail] = useState('');
+  const [initialPassword, setInitialPassword] = useState('');
   const [saving, setSaving] = useState(false);
   const [link, setLink] = useState<TeacherInviteLink | null>(null);
 
@@ -65,7 +66,35 @@ export function TeacherAccessCard({ teacherId }: { teacherId: string }) {
 
   const openInvite = () => {
     setEmail(access.login?.email ?? access.pendingInvite?.email ?? access.teacher.email ?? '');
+    setInitialPassword('');
     setInviteOpen(true);
+  };
+
+  // Acesso direto (sem link): senha informada ou temporária enviada por e-mail.
+  const grantAccess = async () => {
+    if (initialPassword && (initialPassword.length < 8 || !/[A-Za-zÀ-ÿ]/.test(initialPassword) || !/\d/.test(initialPassword))) {
+      toast.error('A senha precisa ter pelo menos 8 caracteres, com letras e números.');
+      return;
+    }
+    setSaving(true);
+    try {
+      const data = await TeacherAccessService.grant(teacherId, {
+        email: email.trim() || undefined,
+        password: initialPassword || undefined,
+      });
+      setInviteOpen(false);
+      setInitialPassword('');
+      toast.success(
+        data.temporaryPasswordSent
+          ? `Acesso criado. A senha temporária foi enviada para ${data.email}.`
+          : `Acesso criado para ${data.email}.`
+      );
+      load();
+    } catch (err: any) {
+      toast.error(err?.message || 'Não foi possível criar o acesso');
+    } finally {
+      setSaving(false);
+    }
   };
 
   const sendInvite = async () => {
@@ -128,7 +157,7 @@ export function TeacherAccessCard({ teacherId }: { teacherId: string }) {
               </>
             )}
             {access.status === 'none' &&
-              'Gere um link de uso único (vale 72 h) para o professor definir a própria senha e entrar no painel.'}
+              'Gere um link de uso único (vale 72 h) para o professor definir a própria senha, ou crie o acesso direto (com senha ou senha temporária por e-mail).'}
           </Typography>
         </Stack>
         <Stack direction="row" spacing={1}>
@@ -155,9 +184,27 @@ export function TeacherAccessCard({ teacherId }: { teacherId: string }) {
             sx={{ mt: 1 }}
             helperText={active ? 'Para trocar o e-mail, revogue o acesso e convide de novo.' : 'Será o login do professor no painel.'}
           />
+          {!active && (
+            <TextField
+              label="Senha inicial (opcional)"
+              type="password"
+              value={initialPassword}
+              onChange={(e) => setInitialPassword(e.target.value)}
+              fullWidth
+              autoComplete="new-password"
+              sx={{ mt: 2 }}
+              inputProps={{ 'data-testid': 'teacher-initial-password' }}
+              helperText="Deixe em branco para enviar uma senha temporária por e-mail. Usada só em “Criar acesso”; o link não precisa de senha."
+            />
+          )}
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setInviteOpen(false)}>Cancelar</Button>
+          {!active && (
+            <LoadingButton variant="outlined" loading={saving} disabled={!email.trim()} onClick={grantAccess}>
+              Criar acesso
+            </LoadingButton>
+          )}
           <LoadingButton variant="contained" loading={saving} disabled={!email.trim()} onClick={sendInvite}>
             Gerar link
           </LoadingButton>

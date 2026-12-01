@@ -57,6 +57,14 @@ export class TeacherAccessService {
     return ApiService.post<{ email?: string }, TeacherInviteLink>(`/teachers/${teacherId}/access/invite`, { email });
   }
 
+  /** Cria o acesso sem link: com a senha informada ou, se vazia, senha temporária por e-mail. */
+  static grant(teacherId: string, body: { email?: string; password?: string }) {
+    return ApiService.post<typeof body, { email: string; temporaryPasswordSent: boolean }>(
+      `/teachers/${teacherId}/access/grant`,
+      body
+    );
+  }
+
   static revoke(teacherId: string) {
     return ApiService.delete(`/teachers/${teacherId}/access`);
   }

@@ -160,13 +160,13 @@ export function GroupQuickAddAdmin({ groupId, open, onClose, currentAdmin, onRef
       } else {
         payload.email = data.email
 
-        if (!data.password) {
-            toast.error('Senha é obrigatória para novos admins');
-            return;
-        }
-        
-        await AdminService.create(payload);
-        toast.success('Admin criado com sucesso!');
+        // Sem senha: a API gera uma temporária e envia por e-mail.
+        const created: any = await AdminService.create(payload);
+        toast.success(
+          created?.temporaryPasswordSent
+            ? 'Admin criado! A senha temporária foi enviada por e-mail.'
+            : 'Admin criado com sucesso!'
+        );
       }
 
       await new Promise((resolve) => setTimeout(resolve, 1000));
@@ -176,9 +176,9 @@ export function GroupQuickAddAdmin({ groupId, open, onClose, currentAdmin, onRef
       reset();
       onClose();
 
-    } catch (error) {
+    } catch (error: any) {
       console.error(error);
-      toast.error(currentAdmin ? 'Erro ao atualizar admin' : 'Erro ao criar admin');
+      toast.error(error?.message || (currentAdmin ? 'Erro ao atualizar admin' : 'Erro ao criar admin'));
     }
   });
 
@@ -206,8 +206,9 @@ export function GroupQuickAddAdmin({ groupId, open, onClose, currentAdmin, onRef
             
             <Field.Text
               name="password"
-              label={currentAdmin ? "Nova Senha (deixe vazio para manter)" : "Senha"}
+              label={currentAdmin ? "Nova Senha (deixe vazio para manter)" : "Senha (opcional)"}
               type={showPassword ? 'text' : 'password'}
+              helperText={currentAdmin ? undefined : 'Deixe em branco para enviar uma senha temporária por e-mail'}
               InputProps={{
                 endAdornment: (
                   <InputAdornment position="end">

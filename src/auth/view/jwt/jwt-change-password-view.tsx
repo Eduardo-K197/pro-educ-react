@@ -1,94 +1,78 @@
 'use client';
 
-import { z as zod } from 'zod';
-import { useState } from 'react';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
+import { useState, useEffect } from 'react';
 
 import Box from '@mui/material/Box';
+import Link from '@mui/material/Link';
 import Alert from '@mui/material/Alert';
-import IconButton from '@mui/material/IconButton';
-import Typography from '@mui/material/Typography';
 import LoadingButton from '@mui/lab/LoadingButton';
-import InputAdornment from '@mui/material/InputAdornment';
 
 import { paths } from 'src/routes/paths';
 import { useRouter } from 'src/routes/hooks';
 
-import { useBoolean } from 'src/hooks/use-boolean';
+import { STORAGE_KEYS } from 'src/utils/axios';
 
-import axios, { STORAGE_KEYS } from 'src/utils/axios';
+import { PanelPasswordApi } from 'src/services/panel-password';
 
-import { Iconify } from 'src/components/iconify';
-import { Form, Field } from 'src/components/hook-form';
-
-import { useAuthContext } from '../../hooks';
+import { useAfterLogin } from './use-after-login';
+import { signOut } from '../../context/jwt/action';
 import { FormHead } from '../../components/form-head';
+import { STORAGE_KEY } from '../../context/jwt/constant';
+import { PasswordField } from '../../components/password-field';
+import { PasswordRules, passwordProblem } from '../../components/password-rules';
 
-const Schema = zod
-  .object({
-    newPassword: zod
-      .string()
-      .min(8, { message: 'A senha deve ter pelo menos 8 caracteres!' })
-      .max(72, { message: 'Senha muito longa!' }),
-    confirmPassword: zod.string().min(1, { message: 'Confirme a senha!' }),
-  })
-  .refine((d) => d.newPassword === d.confirmPassword, {
-    message: 'As senhas não coincidem!',
-    path: ['confirmPassword'],
-  });
+// ----------------------------------------------------------------------
 
-type SchemaType = zod.infer<typeof Schema>;
-
+/**
+ * Troca obrigatória de senha no primeiro acesso (senha temporária enviada por
+ * e-mail ou senha padrão antiga do professor). Vale para todos os papéis do painel.
+ */
 export function JwtChangePasswordView() {
   const router = useRouter();
-  const { checkUserSession } = useAuthContext();
+  const { proceed, chooser } = useAfterLogin();
+
+  const [current, setCurrent] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirm, setConfirm] = useState('');
+  const [saving, setSaving] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
-  const showNew = useBoolean();
-  const showConfirm = useBoolean();
 
-  const methods = useForm<SchemaType>({
-    resolver: zodResolver(Schema),
-    defaultValues: { newPassword: '', confirmPassword: '' },
-  });
-
-  const {
-    handleSubmit,
-    formState: { isSubmitting },
-  } = methods;
-
-  const onSubmit = handleSubmit(async (data) => {
-    setErrorMsg('');
-    try {
-      await axios.put('/teachers/change-password-first-login', {
-        newPassword: data.newPassword,
-      });
-
-      if (typeof window !== 'undefined') {
-        sessionStorage.removeItem(STORAGE_KEYS.mustChangePassword);
-      }
-
-      await checkUserSession?.();
-      router.push(paths.dashboard.root);
-    } catch (err: any) {
-      const msg =
-        err?.response?.data?.error ||
-        err?.response?.data?.message ||
-        err?.message ||
-        'Erro ao alterar senha.';
-      setErrorMsg(msg);
+  // Sem sessão não há o que trocar: volta para o login.
+  useEffect(() => {
+    if (typeof window !== 'undefined' && !sessionStorage.getItem(STORAGE_KEY)) {
+      router.replace(paths.auth.jwt.signIn);
     }
-  });
+  }, [router]);
+
+  const problem = !current ? 'Informe a senha atual.' : passwordProblem(password, confirm);
+
+  const submit = async () => {
+    setErrorMsg('');
+    setSaving(true);
+    try {
+      await PanelPasswordApi.changeMine({ currentPassword: current, newPassword: password });
+      if (typeof window !== 'undefined') sessionStorage.removeItem(STORAGE_KEYS.mustChangePassword);
+      await proceed();
+    } catch (err: any) {
+      setErrorMsg(err?.response?.data?.error || err?.message || 'Erro ao alterar senha.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const leave = async () => {
+    if (typeof window !== 'undefined') sessionStorage.removeItem(STORAGE_KEYS.mustChangePassword);
+    await signOut();
+    router.replace(paths.auth.jwt.signIn);
+  };
+
+  if (chooser) return chooser;
 
   return (
     <>
       <FormHead
         title="Crie sua senha"
-        description={
-          <Typography variant="body2" color="text.secondary">
-            Este é seu primeiro acesso. Defina uma nova senha para continuar.
-          </Typography>
-        }
+        description="Este é seu primeiro acesso. Por segurança, troque a senha temporária por uma senha só sua para continuar."
         sx={{ textAlign: { xs: 'center', md: 'left' } }}
       />
 
@@ -98,57 +82,60 @@ export function JwtChangePasswordView() {
         </Alert>
       )}
 
-      <Form methods={methods} onSubmit={onSubmit}>
-        <Box gap={3} display="flex" flexDirection="column">
-          <Field.Text
-            name="newPassword"
-            label="Nova senha"
-            placeholder="Mínimo 8 caracteres"
-            type={showNew.value ? 'text' : 'password'}
-            InputLabelProps={{ shrink: true }}
-            InputProps={{
-              endAdornment: (
-                <InputAdornment position="end">
-                  <IconButton onClick={showNew.onToggle} edge="end">
-                    <Iconify icon={showNew.value ? 'solar:eye-bold' : 'solar:eye-closed-bold'} />
-                  </IconButton>
-                </InputAdornment>
-              ),
-            }}
-          />
-
-          <Field.Text
-            name="confirmPassword"
-            label="Confirmar senha"
-            placeholder="Repita a nova senha"
-            type={showConfirm.value ? 'text' : 'password'}
-            InputLabelProps={{ shrink: true }}
-            InputProps={{
-              endAdornment: (
-                <InputAdornment position="end">
-                  <IconButton onClick={showConfirm.onToggle} edge="end">
-                    <Iconify
-                      icon={showConfirm.value ? 'solar:eye-bold' : 'solar:eye-closed-bold'}
-                    />
-                  </IconButton>
-                </InputAdornment>
-              ),
-            }}
-          />
-
-          <LoadingButton
-            fullWidth
-            color="primary"
-            size="large"
-            type="submit"
-            variant="contained"
-            loading={isSubmitting}
-            loadingIndicator="Salvando..."
-          >
-            Salvar senha e entrar
-          </LoadingButton>
-        </Box>
-      </Form>
+      <Box
+        component="form"
+        gap={3}
+        display="flex"
+        flexDirection="column"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (!problem && !saving) submit();
+        }}
+      >
+        <PasswordField
+          label="Senha atual"
+          helperText="A senha com que você acabou de entrar (a temporária, se recebeu por e-mail)."
+          autoFocus
+          autoComplete="current-password"
+          value={current}
+          onChange={setCurrent}
+        />
+        <PasswordField
+          label="Nova senha"
+          autoComplete="new-password"
+          value={password}
+          onChange={setPassword}
+        />
+        <PasswordField
+          label="Confirme a nova senha"
+          autoComplete="new-password"
+          value={confirm}
+          onChange={setConfirm}
+        />
+        <PasswordRules password={password} confirm={confirm} />
+        <LoadingButton
+          fullWidth
+          color="primary"
+          size="large"
+          type="submit"
+          variant="contained"
+          loading={saving}
+          disabled={!!problem}
+          loadingIndicator="Salvando..."
+        >
+          Salvar senha e entrar
+        </LoadingButton>
+        <Link
+          component="button"
+          type="button"
+          variant="body2"
+          color="inherit"
+          onClick={leave}
+          sx={{ alignSelf: 'center' }}
+        >
+          Sair
+        </Link>
+      </Box>
     </>
   );
 }

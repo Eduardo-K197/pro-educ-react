@@ -15,6 +15,8 @@ export const paths = {
       signIn: `${ROOTS.AUTH}/jwt/sign-in`,
       signUp: `${ROOTS.AUTH}/jwt/sign-up`,
       changePassword: `${ROOTS.AUTH}/jwt/change-password`,
+      forgotPassword: `${ROOTS.AUTH}/jwt/forgot-password`,
+      resetPassword: `${ROOTS.AUTH}/jwt/reset-password`,
     },
   },
   // ÁREA DO ALUNO (ProEduc Learning) — layout próprio, fora do dashboard

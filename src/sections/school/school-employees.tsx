@@ -77,10 +77,10 @@ export function SchoolEmployees({
     if (
       mode === 'new' &&
       (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) ||
-        password.trim().length < 8 ||
+        (password !== '' && password.trim().length < 8) ||
         password !== confirmation)
     ) {
-      toast.error('Informe e-mail válido e senhas iguais, com ao menos 8 caracteres.');
+      toast.error('Informe um e-mail válido. Se definir a senha, use ao menos 8 caracteres e repita na confirmação.');
       return;
     }
     if (
@@ -90,14 +90,21 @@ export function SchoolEmployees({
       return;
     setSaving(true);
     try {
-      if (mode === 'new') await EmployeeService.create(email.trim(), password, schoolId);
-      else await SchoolService.addEmployee(schoolId, employeeId);
+      let sentByEmail = false;
+      if (mode === 'new') {
+        const created = await EmployeeService.create(email.trim(), password, schoolId);
+        sentByEmail = !!created?.temporaryPasswordSent;
+      } else await SchoolService.addEmployee(schoolId, employeeId);
       setOpen(false);
       setPassword('');
       setConfirmation('');
       setEmail('');
       onRefresh();
-      toast.success('Funcionário vinculado à escola.');
+      toast.success(
+        sentByEmail
+          ? 'Funcionário cadastrado. A senha temporária foi enviada por e-mail.'
+          : 'Funcionário vinculado à escola.'
+      );
     } catch (err: any) {
       toast.error(err?.response?.data?.message ?? 'Não foi possível salvar o funcionário.');
     } finally {
@@ -213,13 +220,13 @@ export function SchoolEmployees({
                   autoComplete="off"
                 />
                 <TextField
-                  label="Senha inicial"
+                  label="Senha inicial (opcional)"
                   type="password"
                   value={password}
                   disabled={saving}
                   onChange={(event) => setPassword(event.target.value)}
                   autoComplete="new-password"
-                  helperText="Ao menos 8 caracteres. Não compartilhe a senha em telas ou relatórios."
+                  helperText="Deixe em branco para enviar uma senha temporária por e-mail. Se preencher: ao menos 8 caracteres."
                 />
                 <TextField
                   label="Confirmar senha inicial"

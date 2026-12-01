@@ -55,7 +55,8 @@ export function AuthGuard({ children }: Props) {
     if (typeof window !== 'undefined') {
       const mustChange = sessionStorage.getItem(STORAGE_KEYS.mustChangePassword);
       if (mustChange === 'true') {
-        router.replace(paths.auth.jwt.signIn);
+        // Senha temporária: só entra no painel depois de trocar.
+        router.replace(paths.auth.jwt.changePassword);
         return;
       }
     }

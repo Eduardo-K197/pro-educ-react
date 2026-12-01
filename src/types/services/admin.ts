@@ -28,8 +28,9 @@ export interface AdminDetail extends AdminListItem {
 export interface AdminCreatePayload {
   name: string;
   email: string;
-  password: string;
-  passwordConfirmation: string;
+  /** Vazia/ausente: a API gera uma senha temporária e envia por e-mail. */
+  password?: string;
+  passwordConfirmation?: string;
   groups: string[];
   schools?: string[];
 }

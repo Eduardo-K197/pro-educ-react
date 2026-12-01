@@ -107,11 +107,6 @@ export function AdminNewEditForm({ currentAdmin }: Props) {
 
   const onSubmit = handleSubmit(async (data) => {
     try {
-      if (!currentAdmin && !data.password) {
-        toast.error('Senha obrigatória para criar administrador');
-        return;
-      }
-
       const payloadBase = {
         name: data.name,
         email: data.email,
@@ -129,21 +124,26 @@ export function AdminNewEditForm({ currentAdmin }: Props) {
 
         toast.success('Administrador atualizado com sucesso!');
       } else {
-        await AdminService.create({
+        const created: any = await AdminService.create({
           ...payloadBase,
-          password: data.password || '',
-          passwordConfirmation: data.passwordConfirmation || '',
+          ...(data.password
+            ? { password: data.password, passwordConfirmation: data.passwordConfirmation }
+            : {}),
         });
 
-        toast.success('Administrador cadastrado com sucesso!');
+        toast.success(
+          created?.temporaryPasswordSent
+            ? 'Administrador cadastrado! A senha temporária foi enviada por e-mail.'
+            : 'Administrador cadastrado com sucesso!'
+        );
       }
 
       reset();
       router.push(paths.dashboard.admins.root);
-    } catch (error) {
+    } catch (error: any) {
       // eslint-disable-next-line no-console
       console.error('Erro ao salvar administrador', error);
-      toast.error('Erro ao salvar administrador');
+      toast.error(error?.message || 'Erro ao salvar administrador');
     }
   });
 
@@ -178,8 +178,11 @@ export function AdminNewEditForm({ currentAdmin }: Props) {
         {/* SENHAS: Visual apenas, para manter o layout correto */}
         <Field.Text
           name="password"
-          label={currentAdmin ? 'Nova senha (opcional)' : 'Senha'}
+          label={currentAdmin ? 'Nova senha (opcional)' : 'Senha (opcional)'}
           type={passwordShow.value ? 'text' : 'password'}
+          helperText={
+            currentAdmin ? undefined : 'Deixe em branco para enviar uma senha temporária por e-mail'
+          }
           InputProps={{
             endAdornment: (
               <InputAdornment position="end">
