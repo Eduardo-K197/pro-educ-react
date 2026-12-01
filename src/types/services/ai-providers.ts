@@ -2,7 +2,7 @@
 // Provedores de IA (configuração global da plataforma, só SuperAdmin).
 // ----------------------------------------------------------------------
 
-export type AiProviderName = 'gemini' | 'openai' | 'anthropic';
+export type AiProviderName = 'gemini' | 'openai' | 'anthropic' | 'elevenlabs';
 
 export type AiPurpose = 'triage' | 'agent' | 'summary';
 
@@ -39,6 +39,8 @@ export type AiProviderInfo = {
   provider: AiProviderName;
   label: string;
   models: string[];
+  /** speech = só transcrição (não entra na cadeia de modelos de texto). */
+  kind?: 'llm' | 'speech';
   envVar: string;
   configured: boolean;
   source: AiKeySource | null;
@@ -114,6 +116,7 @@ export const AI_PROVIDER_FALLBACK_LABELS: Record<AiProviderName, string> = {
   gemini: 'Gemini',
   openai: 'OpenAI',
   anthropic: 'Anthropic',
+  elevenlabs: 'ElevenLabs (transcrição)',
 };
 
 export const AI_TEST_ERROR_LABELS: Record<AiTestError, string> = {

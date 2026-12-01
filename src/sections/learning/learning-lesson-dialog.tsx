@@ -30,6 +30,7 @@ import { Editor } from 'src/components/editor';
 import { Iconify } from 'src/components/iconify';
 
 import { fBytes, LESSON_TYPE_LABEL } from './utils';
+import { LessonTranscriptPanel } from './learning-transcript-panel';
 
 // ----------------------------------------------------------------------
 
@@ -263,6 +264,7 @@ export function LearningLessonDialog({ open, lesson, media, onClose, onSubmit }:
               label="Publicada"
             />
           </Stack>
+          {lesson?.id && (lesson.type === 'video' || lesson.type === 'file') && <LessonTranscriptPanel lessonId={lesson.id} />}
           {!canPublish && (
             <Alert severity="info">
               {type === 'video' ? (uploading ? 'Escolha o vídeo para publicar.' : 'Informe o link do vídeo para publicar.') : type === 'file' ? 'Envie o arquivo para publicar.' : 'Escreva o conteúdo para publicar.'}

@@ -34,6 +34,7 @@ import { useStudentSession } from '../student-session';
 import { StudentProgressBar } from '../student-progress-bar';
 import { usePlayerWatch, useVideoElementWatch } from '../use-player-watch';
 import { fBytes, fDuration, LESSON_TYPE_ICON } from '../../learning/utils';
+import { LessonTranscript, useLessonTranscript } from '../student-transcript';
 import { CourseInfoCard, LessonComments, CourseRankingCard } from '../student-social';
 
 // ----------------------------------------------------------------------
@@ -387,6 +388,7 @@ export function StudentLessonView({ id }: { id: string }) {
   const playerRef = useRef<HTMLIFrameElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const html5 = lesson?.player === 'html5';
+  const { transcript, vttUrl } = useLessonTranscript(id);
 
   // Vídeo próprio (Bunny ou MP4 no R2): conta o tempo assistido e conclui sozinho em 90%.
   const onWatchedEnough = () => {
@@ -455,7 +457,9 @@ export function StudentLessonView({ id }: { id: string }) {
           controlsList="nodownload"
           onContextMenu={(e: React.MouseEvent) => e.preventDefault()}
           sx={{ width: 1, borderRadius: 1.5, bgcolor: 'common.black', aspectRatio: '16 / 9' }}
-        />
+        >
+          {vttUrl && <track kind="captions" src={vttUrl} srcLang="pt-BR" label="Português (automática)" />}
+        </Box>
       )}
 
       {lesson.type === 'video' && lesson.embedUrl && lesson.player !== 'html5' && (
@@ -484,7 +488,9 @@ export function StudentLessonView({ id }: { id: string }) {
           controlsList="nodownload"
           onContextMenu={(e: React.MouseEvent) => e.preventDefault()}
           sx={{ width: 1, borderRadius: 1.5, bgcolor: 'common.black', aspectRatio: '16 / 9' }}
-        />
+        >
+          {vttUrl && <track kind="captions" src={vttUrl} srcLang="pt-BR" label="Português (automática)" />}
+        </Box>
       )}
       {lesson.file && fileMedia(lesson.file) === 'audio' && <Box component="audio" src={lesson.file.url} controls preload="metadata" sx={{ width: 1 }} />}
       {lesson.file && fileMedia(lesson.file) === 'image' && (
@@ -565,6 +571,23 @@ export function StudentLessonView({ id }: { id: string }) {
           </Button>
         )}
       </Card>
+
+      {transcript && (
+        <LessonTranscript
+          transcript={transcript}
+          onSeek={
+            html5
+              ? (t) => {
+                  const v = videoRef.current;
+                  if (!v) return;
+                  v.currentTime = t;
+                  v.play().catch(() => undefined);
+                  v.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+              : undefined
+          }
+        />
+      )}
 
       <LessonTutor lessonId={lesson.id} lessonTitle={lesson.title} />
 

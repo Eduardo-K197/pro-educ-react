@@ -109,7 +109,28 @@ export function accessLinkUrl(link: AccessLink) {
   return typeof window !== 'undefined' ? `${window.location.origin}${link.path}` : link.path;
 }
 
+export type StaffTranscript = {
+  available: boolean;
+  configured: boolean;
+  status: 'pending' | 'processing' | 'ready' | 'failed' | null;
+  stale: boolean;
+  text: string | null;
+  segments: { start: number; end: number; text: string }[] | null;
+  durationSec: number | null;
+  provider: string | null;
+  error: string | null;
+  updatedAt: string | null;
+};
+
 export class LearningService {
+  static lessonTranscript(lessonId: string) {
+    return ApiService.get<StaffTranscript>(`/learning/lessons/${lessonId}/transcript`);
+  }
+
+  static requestTranscript(lessonId: string) {
+    return ApiService.post<object, StaffTranscript>(`/learning/lessons/${lessonId}/transcript`, {});
+  }
+
   static courses() {
     return ApiService.get<LearningCourseSummary[]>('/learning/courses');
   }

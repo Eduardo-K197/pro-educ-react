@@ -15,11 +15,14 @@ import Typography from '@mui/material/Typography';
 
 import { fDateTime } from 'src/utils/format-time';
 
+import { CrmService } from 'src/services/crm';
+
 import { Label } from 'src/components/label';
 import { Iconify } from 'src/components/iconify';
 
 import { CrmMedia } from './crm-media';
 import { MESSAGE_STATUS_ICON } from './utils';
+import { CrmAudioTranscript } from './crm-audio-transcript';
 
 // ----------------------------------------------------------------------
 
@@ -115,6 +118,7 @@ export function CrmMessageItem({ message, onReply, onOpenImage, ...actions }: Pr
           </Box>
         )}
         {MEDIA_TYPES.includes(message.type) && <CrmMedia message={message} onOpenImage={onOpenImage} />}
+        {message.type === 'audio' && <CrmAudioTranscript message={message} onTranscribe={CrmService.transcribeMessage} />}
         {message.type === 'location' && message.location && (
           <Typography
             component="a"

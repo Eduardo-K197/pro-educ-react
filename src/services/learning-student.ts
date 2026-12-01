@@ -149,6 +149,9 @@ export type CompleteResult = ProgressSummary & { lessonId: string; completed: tr
 
 const data = <T,>(p: Promise<{ data: T }>) => p.then((r) => r.data);
 
+export type TranscriptSegment = { start: number; end: number; text: string };
+export type LessonTranscript = { ready: boolean; text: string | null; segments: TranscriptSegment[] };
+
 export const StudentLearningApi = {
   login: (body: { email: string; password: string; profileId?: string }) =>
     data<LoginResult>(studentAxios.post('/learning/auth/login', body)),
@@ -182,6 +185,7 @@ export const StudentLearningApi = {
   terms: () => data<TermsStatus>(studentAxios.get('/learning/me/terms')),
   acceptTerms: (version: string) => data<TermsStatus>(studentAxios.post('/learning/me/terms/accept', { version })),
   reportComment: (commentId: string) => data<{ ok: true; hidden: boolean }>(studentAxios.post(`/learning/me/comments/${commentId}/report`)),
+  transcript: (lessonId: string) => data<LessonTranscript>(studentAxios.get(`/learning/me/lessons/${lessonId}/transcript`)),
   tutorStatus: () => data<{ enabled: boolean }>(studentAxios.get('/learning/me/tutor')),
   askTutor: (lessonId: string, question: string, history: { role: 'user' | 'assistant'; content: string }[]) =>
     data<TutorAnswer>(studentAxios.post(`/learning/me/lessons/${lessonId}/tutor`, { question, history }, { timeout: 60_000 })),

@@ -175,6 +175,11 @@ export class CrmService {
     return ApiService.post<object, CrmMessage>(`${this.BASE_PATH}/conversations/${id}/messages/${messageId}/reaction`, { emoji });
   }
 
+  /** Transcrição de um áudio pela central de IA (texto fica salvo na mensagem). */
+  static transcribeMessage(id: string, messageId: string): Promise<CrmMessage> {
+    return ApiService.post<object, CrmMessage>(`${this.BASE_PATH}/conversations/${id}/messages/${messageId}/transcribe`, {});
+  }
+
   static contactAvatar(contactId: string): Promise<{ avatarUrl: string | null }> {
     return ApiService.get(`${this.BASE_PATH}/contacts/${contactId}/avatar`);
   }

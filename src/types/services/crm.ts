@@ -199,6 +199,8 @@ export type CrmMessage = {
   location: { latitude: number; longitude: number; name?: string } | null;
   vCards: string[] | null;
   event: Record<string, unknown> | null;
+  /** Texto do áudio (transcrito pela central de IA). */
+  transcription?: string | null;
   sentAt: string | null;
   createdAt: string;
 };

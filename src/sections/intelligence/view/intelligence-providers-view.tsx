@@ -122,7 +122,7 @@ function ProvidersContent() {
             key={purpose}
             purpose={purpose}
             rows={state.purposes?.[purpose] ?? []}
-            providers={state.providers}
+            providers={state.providers.filter((p) => (p.kind ?? 'llm') === 'llm')}
             onSaved={setState}
           />
         ))}
