@@ -219,16 +219,20 @@ export function FinancialListView() {
     else toast.success('Lançamentos excluídos');
   }, [confirm, deleting, loadData, table, tableData]);
 
-  const handleConfirmPayment = useCallback(async (value: number) => {
+  const handleConfirmPayment = useCallback(async (value: number, paymentType: string) => {
     if (!confirmPaymentRow) return;
     try {
-      if (confirmPaymentRow.source !== 'proeduc' && confirmPaymentRow.source !== 'manual') return;
-      await EntryService.updateEntry(confirmPaymentRow.id, { value, paymentDate: localDateString(), status: 'RECEIVED_IN_CASH' });
+      if (confirmPaymentRow.source === 'proeduc' || confirmPaymentRow.source === 'manual') {
+        await EntryService.updateEntry(confirmPaymentRow.id, { value, paymentDate: localDateString(), status: 'RECEIVED_IN_CASH', paymentType });
+      } else {
+        // Boleto real (Sicredi/Cora/Asaas): dá baixa no banco e só então marca localmente.
+        await EntryService.updatePayment(confirmPaymentRow.payment ?? confirmPaymentRow.id, { value, paymentDate: localDateString(), paymentType });
+      }
       toast.success('Pagamento confirmado!');
       setConfirmPaymentRow(null);
       loadData();
-    } catch {
-      toast.error('Erro ao confirmar pagamento');
+    } catch (error: any) {
+      toast.error(error?.response?.data?.message ?? 'Erro ao confirmar pagamento');
     }
   }, [confirmPaymentRow, loadData]);
 
@@ -479,6 +483,13 @@ export function FinancialListView() {
 
 // ----------------------------------------------------------------------
 
+const PAYMENT_METHOD_OPTIONS = [
+  { value: 'DINHEIRO', label: 'Dinheiro' },
+  { value: 'PIX', label: 'PIX' },
+  { value: 'CRÉDITO', label: 'Crédito' },
+  { value: 'DÉBITO', label: 'Débito' },
+];
+
 function ConfirmPaymentDialog({
   open, defaultValue, description, onClose, onConfirm,
 }: {
@@ -486,10 +497,12 @@ function ConfirmPaymentDialog({
   defaultValue: number;
   description?: string;
   onClose: () => void;
-  onConfirm: (value: number) => void;
+  onConfirm: (value: number, paymentType: string) => void;
 }) {
   const [value, setValue] = useState(defaultValue);
+  const [paymentType, setPaymentType] = useState('DINHEIRO');
   useEffect(() => { setValue(defaultValue); }, [defaultValue]);
+  useEffect(() => { if (open) setPaymentType('DINHEIRO'); }, [open]);
 
   return (
     <Dialog open={open} onClose={onClose} maxWidth="xs" fullWidth>
@@ -498,18 +511,30 @@ function ConfirmPaymentDialog({
         {description && (
           <Label sx={{ mb: 2 }} variant="soft" color="default">{description}</Label>
         )}
-        <TextField
-          fullWidth
-          label="Valor recebido (R$)"
-          type="number"
-          value={value}
-          onChange={(e) => setValue(Number(e.target.value))}
-          sx={{ mt: 1 }}
-        />
+        <Stack spacing={2} sx={{ mt: 1 }}>
+          <TextField
+            fullWidth
+            label="Valor recebido (R$)"
+            type="number"
+            value={value}
+            onChange={(e) => setValue(Number(e.target.value))}
+          />
+          <TextField
+            fullWidth
+            select
+            label="Forma de pagamento"
+            value={paymentType}
+            onChange={(e) => setPaymentType(e.target.value)}
+          >
+            {PAYMENT_METHOD_OPTIONS.map((option) => (
+              <MenuItem key={option.value} value={option.value}>{option.label}</MenuItem>
+            ))}
+          </TextField>
+        </Stack>
       </DialogContent>
       <DialogActions>
         <Button onClick={onClose}>Cancelar</Button>
-        <Button variant="contained" color="success" onClick={() => onConfirm(value)}>Confirmar</Button>
+        <Button variant="contained" color="success" onClick={() => onConfirm(value, paymentType)}>Confirmar</Button>
       </DialogActions>
     </Dialog>
   );

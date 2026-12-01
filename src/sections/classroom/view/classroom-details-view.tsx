@@ -62,8 +62,6 @@ export function ClassroomDetailsView({ id }: Props) {
     .map((subscription: any) => ({
       ...subscription.student,
       paymentStatus: subscription.paymentStatus ?? 'Em dia',
-      overdueInstallments: subscription.overdueInstallments ?? 0,
-      openInstallments: subscription.openInstallments ?? 0,
     }));
   const teachers: any[] = classroom.teachers ?? [];
   const classes: any[] = classroom.classes ?? [];
@@ -205,14 +203,9 @@ export function ClassroomDetailsView({ id }: Props) {
                         <TableCell>
                           <Label
                             variant="soft"
-                            color={
-                              student.paymentStatus === 'Atrasado' ? 'error' :
-                              student.paymentStatus === 'Em aberto' ? 'warning' : 'success'
-                            }
+                            color={student.paymentStatus === 'Atrasado' ? 'error' : 'success'}
                           >
                             {student.paymentStatus}
-                            {student.overdueInstallments > 0 && ` · ${student.overdueInstallments} em atraso`}
-                            {student.overdueInstallments === 0 && student.openInstallments > 0 && ` · ${student.openInstallments} em aberto`}
                           </Label>
                         </TableCell>
                         <TableCell align="right">

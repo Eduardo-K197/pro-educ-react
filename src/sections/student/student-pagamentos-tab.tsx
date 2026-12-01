@@ -162,6 +162,8 @@ export function StudentPagamentosTab({ studentId }: Props) {
   const [receivingId, setReceivingId] = useState<string | null>(null);
   const [cancelTarget, setCancelTarget] = useState<EntryListItem | null>(null);
   const [canceling, setCanceling] = useState(false);
+  const [settleTarget, setSettleTarget] = useState<EntryListItem | null>(null);
+  const [settling, setSettling] = useState(false);
 
   // collapse state for groups
   const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(new Set());
@@ -294,6 +296,26 @@ export function StudentPagamentosTab({ studentId }: Props) {
       toast.error(msg);
     } finally {
       setReceivingId(null);
+    }
+  };
+
+  const handleSettlePayment = async (value: number, paymentType: string) => {
+    if (!settleTarget) return;
+    setSettling(true);
+    try {
+      await EntryService.updatePayment(settleTarget.payment ?? settleTarget.id, {
+        value,
+        paymentDate: localDateString(),
+        paymentType,
+      });
+      toast.success('Pagamento confirmado!');
+      setSettleTarget(null);
+      loadEntries();
+    } catch (err: any) {
+      const msg = err?.response?.data?.message || err?.response?.data?.error || 'Erro ao confirmar pagamento';
+      toast.error(msg);
+    } finally {
+      setSettling(false);
     }
   };
 
@@ -465,6 +487,13 @@ export function StudentPagamentosTab({ studentId }: Props) {
                     )}
                   </IconButton>
                 </span>
+              </Tooltip>
+            )}
+            {canCreateFinancial && !isManual && isActive && !!entry.payment && (
+              <Tooltip title="Dar baixa manual (dinheiro, PIX ou cartão no balcão)">
+                <IconButton size="small" color="success" onClick={() => setSettleTarget(entry)}>
+                  <Iconify icon="solar:hand-money-bold" width={16} />
+                </IconButton>
               </Tooltip>
             )}
             {canDeleteFinancial && isActive && (
@@ -799,6 +828,79 @@ export function StudentPagamentosTab({ studentId }: Props) {
           </Button>
         </DialogActions>
       </Dialog>
+
+      <SettlePaymentDialog
+        open={!!settleTarget}
+        defaultValue={settleTarget?.value ?? 0}
+        description={settleTarget?.description ?? undefined}
+        saving={settling}
+        onClose={() => { if (!settling) setSettleTarget(null); }}
+        onConfirm={handleSettlePayment}
+      />
     </Stack>
+  );
+}
+
+// ----------------------------------------------------------------------
+
+const PAYMENT_METHOD_OPTIONS = [
+  { value: 'DINHEIRO', label: 'Dinheiro' },
+  { value: 'PIX', label: 'PIX' },
+  { value: 'CRÉDITO', label: 'Crédito' },
+  { value: 'DÉBITO', label: 'Débito' },
+];
+
+function SettlePaymentDialog({
+  open, defaultValue, description, saving, onClose, onConfirm,
+}: {
+  open: boolean;
+  defaultValue: number;
+  description?: string;
+  saving: boolean;
+  onClose: () => void;
+  onConfirm: (value: number, paymentType: string) => void;
+}) {
+  const [value, setValue] = useState(defaultValue);
+  const [paymentType, setPaymentType] = useState('DINHEIRO');
+  useEffect(() => { setValue(defaultValue); }, [defaultValue]);
+  useEffect(() => { if (open) setPaymentType('DINHEIRO'); }, [open]);
+
+  return (
+    <Dialog open={open} onClose={onClose} maxWidth="xs" fullWidth>
+      <DialogTitle>Dar baixa manual</DialogTitle>
+      <DialogContent>
+        {description && (
+          <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>{description}</Typography>
+        )}
+        <Stack spacing={2} sx={{ mt: 1 }}>
+          <TextField
+            fullWidth
+            label="Valor recebido (R$)"
+            type="number"
+            value={value}
+            onChange={(e) => setValue(Number(e.target.value))}
+          />
+          <FormControl fullWidth>
+            <InputLabel id="settle-payment-type-label">Forma de pagamento</InputLabel>
+            <Select
+              labelId="settle-payment-type-label"
+              label="Forma de pagamento"
+              value={paymentType}
+              onChange={(e) => setPaymentType(e.target.value)}
+            >
+              {PAYMENT_METHOD_OPTIONS.map((option) => (
+                <MenuItem key={option.value} value={option.value}>{option.label}</MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+        </Stack>
+      </DialogContent>
+      <DialogActions>
+        <Button onClick={onClose} disabled={saving}>Cancelar</Button>
+        <Button variant="contained" color="success" onClick={() => onConfirm(value, paymentType)} disabled={saving}>
+          {saving ? <CircularProgress size={20} /> : 'Confirmar'}
+        </Button>
+      </DialogActions>
+    </Dialog>
   );
 }

@@ -46,6 +46,9 @@ const BILLING_LABEL: Record<string, string> = {
   PIX: 'PIX',
   MONEY: 'Dinheiro',
   CREDIT_CARD: 'Cartão',
+  DINHEIRO: 'Dinheiro',
+  CRÉDITO: 'Crédito',
+  DÉBITO: 'Débito',
 };
 
 type Props = {
@@ -72,7 +75,7 @@ export function FinancialTableRow({
   const statusColor = STATUS_COLOR[displayStatus] ?? 'default';
   const isOverdue = displayStatus === 'Atrasado';
   const isPending = displayStatus === 'Pendente';
-  const canReceive = (row.source === 'proeduc' || row.source === 'manual') && (isPending || isOverdue);
+  const canReceive = isPending || isOverdue;
   const canRemove = canDelete && displayStatus !== 'Pago';
 
   const invoiceUrl = row.bankSlipUrl ?? row.invoiceUrl;

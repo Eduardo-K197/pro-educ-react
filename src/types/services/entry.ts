@@ -91,6 +91,7 @@ export interface EntryUpdatePayload {
   paymentDate?: string;
   status?: string;
   description?: string;
+  paymentType?: string;
 }
 
 export interface IEntryTableFilters {
