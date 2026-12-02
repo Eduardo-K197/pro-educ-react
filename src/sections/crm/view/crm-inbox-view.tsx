@@ -8,6 +8,7 @@ import type {
   CrmMessage,
   CrmDepartment,
   CrmConversation,
+  CrmGroupQueueItem,
   CrmChannelSummary,
 } from 'src/types/services/crm';
 
@@ -123,7 +124,7 @@ function CrmInbox() {
   const query = useCallback(
     (p: number) =>
       CrmService.listConversations({
-        status: INBOX_TABS.find((t) => t.value === tab)!.statuses,
+        status: INBOX_TABS.find((t) => t.value === tab)?.statuses ?? '',
         departmentId: filters.departmentId || undefined,
         assignee: filters.assignee || undefined,
         tagId: filters.tagId || undefined,
@@ -136,6 +137,11 @@ function CrmInbox() {
 
   useEffect(() => {
     let cancelled = false;
+    // A fila do grupo tem lista própria.
+    if (tab === 'group') {
+      setLoadingList(false);
+      return undefined;
+    }
     setLoadingList(true);
     setPage(1);
     query(1)
@@ -150,7 +156,7 @@ function CrmInbox() {
     return () => {
       cancelled = true;
     };
-  }, [query]);
+  }, [query, tab]);
 
   const loadMore = useCallback(() => {
     const next = page + 1;
@@ -234,6 +240,43 @@ function CrmInbox() {
   );
 
   const select = useCallback((id: string | null) => router.push(id ? `?id=${id}` : '?'), [router]);
+
+  // Fila do número do grupo: só quando a escola atende por um canal compartilhado.
+  const hasGroupQueue = channels.some((c) => c.shared);
+  const [groupQueue, setGroupQueue] = useState<{ data: CrmGroupQueueItem[]; total: number }>({ data: [], total: 0 });
+  const [assumingId, setAssumingId] = useState<string | null>(null);
+
+  const loadGroupQueue = useCallback(() => {
+    CrmService.listGroupQueue()
+      .then(setGroupQueue)
+      .catch(() => undefined);
+  }, []);
+
+  useEffect(() => {
+    if (hasGroupQueue) loadGroupQueue();
+  }, [hasGroupQueue, loadGroupQueue]);
+
+  useCrmSocketEvent<{ channelId: string }>('crm:group-queue:changed', () => {
+    if (hasGroupQueue) loadGroupQueue();
+  });
+
+  const assume = useCallback(
+    async (id: string) => {
+      setAssumingId(id);
+      try {
+        const conv = await CrmService.assumeGroupQueue(id);
+        toast.success('Conversa assumida por esta unidade');
+        setTab('open');
+        select(conv.id);
+      } catch (err: any) {
+        toast.error(err?.message || 'Não foi possível assumir a conversa');
+      } finally {
+        setAssumingId(null);
+        loadGroupQueue();
+      }
+    },
+    [select, loadGroupQueue]
+  );
 
   const markRead = useCallback((conv: CrmConversation) => {
     if (conv.unreadCount > 0 || conv.status === 'open') {
@@ -574,6 +617,7 @@ function CrmInbox() {
               setMutedState(!muted);
             }}
             onNew={startDialog.onTrue}
+            groupQueue={hasGroupQueue ? { items: groupQueue.data, total: groupQueue.total, assumingId, onAssume: assume } : null}
           />
         </Box>
 

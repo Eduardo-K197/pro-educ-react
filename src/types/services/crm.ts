@@ -344,9 +344,67 @@ export type CrmChannel = {
   config: Record<string, any>;
   webhookUrl: string;
   automation: CrmChannelAutomation;
+  /** Número único do grupo de escolas. */
+  shared?: { mode: CrmSharedMode; menuMessage: string | null; signature: boolean };
   createdAt: string;
   updatedAt: string;
   connection?: { state: CrmChannelState; detail?: string };
+};
+
+/** none = canal comum; menu = menu de unidades; menu_queue = menu + fila do grupo. */
+export type CrmSharedMode = 'none' | 'menu' | 'menu_queue';
+
+export const CRM_SHARED_MODE_LABELS: Record<CrmSharedMode, string> = {
+  none: 'Desligado',
+  menu: 'Menu de unidades',
+  menu_queue: 'Menu de unidades + fila do grupo',
+};
+
+export type CrmChannelSharedSchool = {
+  schoolId: string;
+  name: string;
+  owner: boolean;
+  crmEnabled: boolean;
+  linked: boolean;
+  label: string | null;
+  position: number | null;
+};
+
+export type CrmChannelSharedConfig = {
+  mode: CrmSharedMode;
+  menuMessage: string | null;
+  signature: boolean;
+  canManage: boolean;
+  groups: { id: string; name: string }[];
+  schools: CrmChannelSharedSchool[];
+};
+
+export type CrmChannelSharedPayload = {
+  mode: CrmSharedMode;
+  menuMessage?: string | null;
+  signature?: boolean;
+  schools: { schoolId: string; label?: string | null; position?: number }[];
+};
+
+/** Número do grupo usado por esta escola, gerenciado pela escola dona (sem config). */
+export type CrmSharedWithMeChannel = {
+  id: string;
+  name: string;
+  type: string;
+  status: CrmChannelState;
+  sharedMode: CrmSharedMode;
+  ownerSchool: { id: string; name: string | null };
+  label: string | null;
+};
+
+export type CrmGroupQueueItem = {
+  id: string;
+  protocol: string;
+  channel: { id: string; name: string };
+  contact: { name: string; phone: string | null };
+  lastMessage: { preview: string | null; at: string } | null;
+  unreadCount: number;
+  queuedAt: string | null;
 };
 
 export type CrmChannelSummary = {
@@ -357,6 +415,10 @@ export type CrmChannelSummary = {
   official: boolean;
   canInitiate: boolean;
   templates: boolean;
+  /** Número único do grupo. */
+  shared?: boolean;
+  /** Canal de outra escola do grupo (sem configuração aqui). */
+  managedElsewhere?: boolean;
 };
 
 export type CrmChannelPayload = Partial<Omit<CrmChannelAutomation, 'defaultDepartmentId'>> & {

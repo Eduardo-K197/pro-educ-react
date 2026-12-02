@@ -1,6 +1,6 @@
 'use client';
 
-import type { CrmChannel, CrmDepartment, CrmChannelState, CrmChannelPayload } from 'src/types/services/crm';
+import type { CrmChannel, CrmDepartment, CrmChannelState, CrmChannelPayload, CrmSharedWithMeChannel } from 'src/types/services/crm';
 
 import { useState, useEffect, useCallback } from 'react';
 
@@ -27,7 +27,7 @@ import { EmptyContent } from 'src/components/empty-content';
 import { ConfirmDialog } from 'src/components/custom-dialog';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 
-import { CRM_CHANNEL_STATE_LABELS } from 'src/types/services/crm';
+import { CRM_SHARED_MODE_LABELS, CRM_CHANNEL_STATE_LABELS } from 'src/types/services/crm';
 
 import { CrmAccessGuard } from '../crm-access-guard';
 import { CrmChannelFormDialog } from '../channels/crm-channel-form-dialog';
@@ -59,6 +59,7 @@ export function CrmChannelListView() {
 
 function CrmChannelList() {
   const [channels, setChannels] = useState<CrmChannel[]>([]);
+  const [sharedWithMe, setSharedWithMe] = useState<CrmSharedWithMeChannel[]>([]);
   const [departments, setDepartments] = useState<CrmDepartment[]>([]);
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState<CrmChannel | null>(null);
@@ -75,6 +76,10 @@ function CrmChannelList() {
       })
       .catch((err) => toast.error(err?.message || 'Erro ao carregar canais'))
       .finally(() => setLoading(false));
+    // Números do grupo de outras escolas: falha aqui não impede a lista.
+    CrmService.listChannelsSharedWithMe()
+      .then(setSharedWithMe)
+      .catch(() => setSharedWithMe([]));
   }, []);
 
   useEffect(() => {
@@ -139,7 +144,7 @@ function CrmChannelList() {
         </Button>
       </Stack>
 
-      {!loading && !channels.length && (
+      {!loading && !channels.length && !sharedWithMe.length && (
         <EmptyContent filled title="Nenhum canal" description="Cadastre o WhatsApp oficial (Meta) e/ou o não oficial (WAHA)." sx={{ py: 10 }} />
       )}
 
@@ -158,6 +163,11 @@ function CrmChannelList() {
                 <Label color={c.capabilities.official ? 'success' : 'default'} variant="soft">
                   {c.capabilities.official ? 'Oficial' : 'Não oficial'}
                 </Label>
+                {c.shared && c.shared.mode !== 'none' && (
+                  <Label color="info" variant="soft">
+                    Número do grupo · {CRM_SHARED_MODE_LABELS[c.shared.mode]}
+                  </Label>
+                )}
                 <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                   {c.providerName}
                 </Typography>
@@ -210,6 +220,26 @@ function CrmChannelList() {
                   Remover
                 </Button>
               </Stack>
+            </Card>
+          </Grid>
+        ))}
+        {sharedWithMe.map((c) => (
+          <Grid key={c.id} xs={12} md={6}>
+            <Card sx={{ p: 3 }}>
+              <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 1 }}>
+                <Iconify icon="logos:whatsapp-icon" width={28} />
+                <Typography variant="h6" sx={{ flex: 1 }} noWrap>
+                  {c.name}
+                </Typography>
+                <Label color={STATE_COLOR[c.status] ?? 'default'}>{CRM_CHANNEL_STATE_LABELS[c.status] ?? c.status}</Label>
+              </Stack>
+              <Label color="info" variant="soft" sx={{ mb: 1 }}>
+                Compartilhado (gerenciado por {c.ownerSchool.name ?? 'outra escola do grupo'})
+              </Label>
+              <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+                Esta escola atende por este número como &quot;{c.label ?? 'esta unidade'}&quot;. Configuração, conexão e
+                remoção ficam com a escola dona.
+              </Typography>
             </Card>
           </Grid>
         ))}

@@ -4,7 +4,8 @@ import { hasCrmRole } from 'src/hooks/use-crm-permission';
 
 // ----------------------------------------------------------------------
 
-export type InboxTab = 'pending' | 'open' | 'closed';
+/** 'group' = fila do número do grupo (lista própria, fora de INBOX_TABS). */
+export type InboxTab = 'pending' | 'open' | 'closed' | 'group';
 
 export const INBOX_TABS: { value: InboxTab; label: string; statuses: string }[] = [
   { value: 'pending', label: 'Pendentes', statuses: 'bot,ai,pending' },

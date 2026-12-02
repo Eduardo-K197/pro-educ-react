@@ -23,6 +23,8 @@ import { useSchoolModules } from 'src/hooks/use-school-modules';
 
 import { CRM_AI_MODULE_LABEL } from 'src/types/services/crm-ai';
 
+import { CrmChannelSharedSection } from './crm-channel-shared-section';
+
 // ----------------------------------------------------------------------
 
 type Props = {
@@ -226,6 +228,8 @@ export function CrmChannelFormDialog({ open, current, departments, onClose, onSu
               )}
             </>
           )}
+
+          {current && open && <CrmChannelSharedSection channelId={current.id} />}
         </Stack>
       </DialogContent>
       <DialogActions>

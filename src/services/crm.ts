@@ -16,12 +16,16 @@ import type {
   CrmContactPayload,
   CrmChannelPayload,
   CrmChannelSummary,
+  CrmGroupQueueItem,
   CrmConversationList,
   CrmQuickReplyPayload,
   CrmDepartmentPayload,
+  CrmChannelSharedConfig,
+  CrmSharedWithMeChannel,
   CrmConversationFilters,
   CrmMemberCreatePayload,
   CrmMemberUpdatePayload,
+  CrmChannelSharedPayload,
 } from 'src/types/services/crm';
 
 import { ApiService } from './api/api';
@@ -262,6 +266,29 @@ export class CrmService {
 
   static listChannelSummary(): Promise<CrmChannelSummary[]> {
     return ApiService.get<CrmChannelSummary[]>(`${this.BASE_PATH}/channels/summary`);
+  }
+
+  static getChannelShared(id: string): Promise<CrmChannelSharedConfig> {
+    return ApiService.get<CrmChannelSharedConfig>(`${this.BASE_PATH}/channels/${id}/shared`);
+  }
+
+  static updateChannelShared(id: string, payload: CrmChannelSharedPayload): Promise<CrmChannel & { closedConversations: number; releasedConversations: number }> {
+    return ApiService.put<CrmChannelSharedPayload, CrmChannel & { closedConversations: number; releasedConversations: number }>(
+      `${this.BASE_PATH}/channels/${id}/shared`,
+      payload
+    );
+  }
+
+  static listChannelsSharedWithMe(): Promise<CrmSharedWithMeChannel[]> {
+    return ApiService.get<CrmSharedWithMeChannel[]>(`${this.BASE_PATH}/channels/shared-with-me`);
+  }
+
+  static listGroupQueue(): Promise<{ data: CrmGroupQueueItem[]; total: number }> {
+    return ApiService.get<{ data: CrmGroupQueueItem[]; total: number }>(`${this.BASE_PATH}/group-queue`);
+  }
+
+  static assumeGroupQueue(id: string): Promise<CrmConversation> {
+    return ApiService.post<object, CrmConversation>(`${this.BASE_PATH}/group-queue/${id}/assume`, {});
   }
 
   static listChannels(): Promise<CrmChannel[]> {
