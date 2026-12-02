@@ -123,7 +123,7 @@ export function CrmChannelSharedSection({ channelId }: Props) {
         queueMessage: toApi(queueMessage),
         transferMessage: toApi(transferMessage),
         signature,
-        signatureFormat: signatureFormat.trim() || null,
+        signatureFormat: signatureFormat.trim() ? signatureFormat : null,
         queueVisible,
         allowReturn,
         schools: rows.filter((r) => r.linked).map((r, i) => ({ schoolId: r.schoolId, label: r.label.trim() || null, position: i })),
@@ -258,7 +258,7 @@ export function CrmChannelSharedSection({ channelId }: Props) {
                 disabled={readOnly}
                 onChange={(e) => setSignatureFormat(e.target.value)}
                 placeholder={config.defaults.signatureFormat}
-                helperText="Precisa conter {{unidade}}"
+                helperText={'Use {unidade}. Termine com espaço (ex.: "*{unidade}*: ") para ficar na mesma linha do texto.'}
                 inputProps={{ maxLength: 80 }}
                 sx={{ flex: 1 }}
               />
@@ -322,7 +322,7 @@ export function CrmChannelSharedSection({ channelId }: Props) {
           <LoadingButton
             variant="soft"
             loading={saving}
-            disabled={(enabled && linkedCount < 2) || (enabled && needsCentral && !centralKey) || (signature && !!signatureFormat.trim() && !signatureFormat.includes('{{unidade}}'))}
+            disabled={(enabled && linkedCount < 2) || (enabled && needsCentral && !centralKey) || (signature && !!signatureFormat.trim() && !/\{\{?\s*unidade\s*\}\}?/.test(signatureFormat))}
             onClick={save}
           >
             Salvar número do grupo
