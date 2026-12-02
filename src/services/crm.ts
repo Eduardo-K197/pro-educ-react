@@ -12,6 +12,7 @@ import type {
   CrmLinkSearch,
   CrmDepartment,
   CrmConversation,
+  CrmTransferUnit,
   CrmContactDetail,
   CrmContactPayload,
   CrmChannelPayload,
@@ -281,6 +282,18 @@ export class CrmService {
 
   static listChannelsSharedWithMe(): Promise<CrmSharedWithMeChannel[]> {
     return ApiService.get<CrmSharedWithMeChannel[]>(`${this.BASE_PATH}/channels/shared-with-me`);
+  }
+
+  static listTransferUnits(id: string): Promise<CrmTransferUnit[]> {
+    return ApiService.get<CrmTransferUnit[]>(`${this.BASE_PATH}/conversations/${id}/transfer-units`);
+  }
+
+  static transferToUnit(id: string, payload: { schoolId: string; departmentId?: string | null; sendMessage?: boolean }) {
+    return ApiService.post<typeof payload, { id: string; schoolId: string; status: string }>(`${this.BASE_PATH}/conversations/${id}/transfer-unit`, payload);
+  }
+
+  static returnToGroup(id: string, target: 'queue' | 'central') {
+    return ApiService.post<{ target: string }, { id: string; status: string }>(`${this.BASE_PATH}/conversations/${id}/return-to-group`, { target });
   }
 
   static listGroupQueue(): Promise<{ data: CrmGroupQueueItem[]; total: number }> {

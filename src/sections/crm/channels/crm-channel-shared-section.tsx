@@ -1,6 +1,6 @@
 'use client';
 
-import type { CrmSharedMode, CrmChannelSharedConfig } from 'src/types/services/crm';
+import type { CrmSharedEntry, CrmSharedFallback, CrmChannelSharedConfig } from 'src/types/services/crm';
 
 import { useState, useEffect } from 'react';
 
@@ -21,11 +21,17 @@ import { CrmService } from 'src/services/crm';
 import { toast } from 'src/components/snackbar';
 import { Iconify } from 'src/components/iconify';
 
-import { CRM_SHARED_MODE_LABELS } from 'src/types/services/crm';
+import { CRM_SHARED_ENTRY_LABELS, CRM_SHARED_FALLBACK_LABELS } from 'src/types/services/crm';
 
 // ----------------------------------------------------------------------
 
 type Row = { schoolId: string; name: string; owner: boolean; crmEnabled: boolean; linked: boolean; label: string };
+
+/** Texto opcional: "padrão" (null), personalizado ou desligado (""). */
+type OptionalText = { mode: 'default' | 'custom' | 'off'; text: string };
+
+const fromApi = (value: string | null): OptionalText => (value === null ? { mode: 'default', text: '' } : value.trim() ? { mode: 'custom', text: value } : { mode: 'off', text: '' });
+const toApi = (value: OptionalText): string | null => (value.mode === 'default' ? null : value.mode === 'off' ? '' : value.text.trim() || null);
 
 type Props = {
   channelId: string;
@@ -37,9 +43,18 @@ type Props = {
  */
 export function CrmChannelSharedSection({ channelId }: Props) {
   const [config, setConfig] = useState<CrmChannelSharedConfig | null>(null);
-  const [mode, setMode] = useState<CrmSharedMode>('none');
+  const [enabled, setEnabled] = useState(false);
+  const [entry, setEntry] = useState<CrmSharedEntry>('menu');
+  const [fallback, setFallback] = useState<CrmSharedFallback>('queue');
+  const [centralKey, setCentralKey] = useState('');
+  const [invalidLimit, setInvalidLimit] = useState(3);
   const [menuMessage, setMenuMessage] = useState('');
+  const [queueMessage, setQueueMessage] = useState<OptionalText>({ mode: 'default', text: '' });
+  const [transferMessage, setTransferMessage] = useState<OptionalText>({ mode: 'default', text: '' });
   const [signature, setSignature] = useState(true);
+  const [signatureFormat, setSignatureFormat] = useState('');
+  const [queueVisible, setQueueVisible] = useState(true);
+  const [allowReturn, setAllowReturn] = useState(true);
   const [rows, setRows] = useState<Row[]>([]);
   const [saving, setSaving] = useState(false);
 
@@ -49,9 +64,18 @@ export function CrmChannelSharedSection({ channelId }: Props) {
       .then((c) => {
         if (!alive) return;
         setConfig(c);
-        setMode(c.mode);
+        setEnabled(c.enabled);
+        setEntry(c.entry);
+        setFallback(c.fallback);
+        setCentralKey(c.centralUser ? `${c.centralUser.userType}:${c.centralUser.userId}` : '');
+        setInvalidLimit(c.invalidLimit);
         setMenuMessage(c.menuMessage ?? '');
+        setQueueMessage(fromApi(c.queueMessage));
+        setTransferMessage(fromApi(c.transferMessage));
         setSignature(c.signature);
+        setSignatureFormat(c.signatureFormat ?? '');
+        setQueueVisible(c.queueVisible);
+        setAllowReturn(c.allowReturn);
         // Vinculadas primeiro, na ordem do menu; depois as demais do grupo.
         const sorted = [...c.schools].sort((a, b) => {
           const pa = a.linked ? a.position ?? (a.owner ? -1 : 0) : 1000;
@@ -70,6 +94,8 @@ export function CrmChannelSharedSection({ channelId }: Props) {
 
   const readOnly = !config.canManage;
   const linkedCount = rows.filter((r) => r.linked).length;
+  const needsCentral = entry === 'central' || fallback === 'central';
+  const centralInvalid = config.centralUser && config.centralUser.valid === false && centralKey === `${config.centralUser.userType}:${config.centralUser.userId}`;
 
   const move = (index: number, delta: number) =>
     setRows((prev) => {
@@ -85,16 +111,26 @@ export function CrmChannelSharedSection({ channelId }: Props) {
   const save = async () => {
     setSaving(true);
     try {
-      const linked = rows.filter((r) => r.linked);
+      const [centralUserType, centralUserId] = centralKey ? centralKey.split(':') : [null, null];
       const res = await CrmService.updateChannelShared(channelId, {
-        mode,
+        enabled,
+        entry,
+        fallback,
+        centralUserType,
+        centralUserId,
+        invalidLimit,
         menuMessage: menuMessage.trim() || null,
+        queueMessage: toApi(queueMessage),
+        transferMessage: toApi(transferMessage),
         signature,
-        schools: linked.map((r, i) => ({ schoolId: r.schoolId, label: r.label.trim() || null, position: i })),
+        signatureFormat: signatureFormat.trim() || null,
+        queueVisible,
+        allowReturn,
+        schools: rows.filter((r) => r.linked).map((r, i) => ({ schoolId: r.schoolId, label: r.label.trim() || null, position: i })),
       });
       const extra = [
         res.closedConversations ? `${res.closedConversations} conversa(s) de escola desvinculada encerrada(s)` : null,
-        res.releasedConversations ? `${res.releasedConversations} conversa(s) da fila do grupo voltaram para esta escola` : null,
+        res.releasedConversations ? `${res.releasedConversations} conversa(s) do grupo voltaram para esta escola` : null,
       ]
         .filter(Boolean)
         .join('; ');
@@ -106,43 +142,135 @@ export function CrmChannelSharedSection({ channelId }: Props) {
     }
   };
 
+  const optionalText = (label: string, value: OptionalText, onChange: (v: OptionalText) => void, placeholder: string, helper?: string) => (
+    <Stack spacing={1}>
+      <TextField select size="small" label={label} value={value.mode} disabled={readOnly} onChange={(e) => onChange({ ...value, mode: e.target.value as OptionalText['mode'] })}>
+        <MenuItem value="default">Texto padrão</MenuItem>
+        <MenuItem value="custom">Personalizado</MenuItem>
+        <MenuItem value="off">Não enviar</MenuItem>
+      </TextField>
+      {value.mode === 'default' && (
+        <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+          {placeholder}
+        </Typography>
+      )}
+      {value.mode === 'custom' && (
+        <TextField value={value.text} disabled={readOnly} onChange={(e) => onChange({ ...value, text: e.target.value })} placeholder={placeholder} helperText={helper} multiline minRows={2} />
+      )}
+    </Stack>
+  );
+
   return (
     <>
       <Divider />
       <Typography variant="subtitle2">Número compartilhado do grupo</Typography>
       <Alert severity="info">
-        Escolas do grupo {config.groups.map((g) => g.name).join(', ')} atendem por este mesmo número. Na primeira mensagem o
-        contato escolhe a unidade; cada unidade atende só as conversas dela.
+        Escolas do grupo {config.groups.map((g) => g.name).join(', ')} atendem por este mesmo número; cada unidade vê só as
+        conversas dela.
       </Alert>
       {readOnly && <Alert severity="warning">Só o administrador da escola, do grupo ou o superadmin altera esta configuração.</Alert>}
 
-      <TextField select label="Modo" value={mode} disabled={readOnly} onChange={(e) => setMode(e.target.value as CrmSharedMode)}>
-        {(Object.keys(CRM_SHARED_MODE_LABELS) as CrmSharedMode[]).map((m) => (
-          <MenuItem key={m} value={m}>
-            {CRM_SHARED_MODE_LABELS[m]}
-          </MenuItem>
-        ))}
-      </TextField>
+      <FormControlLabel control={<Switch checked={enabled} disabled={readOnly} onChange={(e) => setEnabled(e.target.checked)} />} label="Compartilhar este número com escolas do grupo" />
 
-      {mode !== 'none' && (
+      {enabled && (
         <>
-          <TextField
-            label="Mensagem do menu"
-            helperText={
-              mode === 'menu_queue'
-                ? 'As unidades numeradas e a opção "0 - Não sei / outra unidade" (fila do grupo) são adicionadas automaticamente.'
-                : 'As unidades numeradas são adicionadas automaticamente.'
-            }
-            value={menuMessage}
-            disabled={readOnly}
-            onChange={(e) => setMenuMessage(e.target.value)}
-            placeholder="Olá! Este número atende várias unidades. Responda com o número da unidade desejada:"
-            multiline
-            minRows={2}
+          <TextField select label="Primeiro contato" value={entry} disabled={readOnly} onChange={(e) => setEntry(e.target.value as CrmSharedEntry)}>
+            {(Object.keys(CRM_SHARED_ENTRY_LABELS) as CrmSharedEntry[]).map((m) => (
+              <MenuItem key={m} value={m}>
+                {CRM_SHARED_ENTRY_LABELS[m]}
+              </MenuItem>
+            ))}
+          </TextField>
+
+          {entry === 'menu' && (
+            <>
+              <TextField
+                label="Mensagem do menu"
+                helperText="As unidades numeradas (e a opção 0, se ligada) são adicionadas automaticamente."
+                value={menuMessage}
+                disabled={readOnly}
+                onChange={(e) => setMenuMessage(e.target.value)}
+                placeholder={config.defaults.menuMessage}
+                multiline
+                minRows={2}
+              />
+              <Stack direction="row" spacing={2}>
+                <TextField
+                  select
+                  label='Destino do "0 - Não sei / outra"'
+                  value={fallback}
+                  disabled={readOnly}
+                  onChange={(e) => setFallback(e.target.value as CrmSharedFallback)}
+                  sx={{ flex: 1 }}
+                >
+                  {(Object.keys(CRM_SHARED_FALLBACK_LABELS) as CrmSharedFallback[]).map((m) => (
+                    <MenuItem key={m} value={m}>
+                      {CRM_SHARED_FALLBACK_LABELS[m]}
+                    </MenuItem>
+                  ))}
+                </TextField>
+                <TextField
+                  type="number"
+                  label="Respostas inválidas até o destino"
+                  value={invalidLimit}
+                  disabled={readOnly || fallback === 'none'}
+                  onChange={(e) => setInvalidLimit(Math.max(0, Math.min(20, Number(e.target.value) || 0)))}
+                  helperText="0 = reenvia o menu sem limite"
+                  sx={{ width: 200 }}
+                />
+              </Stack>
+            </>
+          )}
+
+          {(needsCentral || centralKey) && (
+            <TextField
+              select
+              label="Login central (triagem)"
+              value={centralKey}
+              disabled={readOnly}
+              onChange={(e) => setCentralKey(e.target.value)}
+              error={needsCentral && (!centralKey || !!centralInvalid)}
+              helperText={
+                centralInvalid
+                  ? 'O login configurado não é mais membro ativo do CRM: as conversas vão para a fila do grupo até você escolher outro.'
+                  : 'Membro ativo do CRM (ou administrador) desta escola. Recebe a conversa e a transfere para a unidade certa.'
+              }
+            >
+              <MenuItem value="">(nenhum)</MenuItem>
+              {config.centralCandidates.map((u) => (
+                <MenuItem key={`${u.userType}:${u.userId}`} value={`${u.userType}:${u.userId}`}>
+                  {u.name}
+                </MenuItem>
+              ))}
+            </TextField>
+          )}
+
+          {optionalText('Mensagem ao cair na fila do grupo / triagem', queueMessage, setQueueMessage, config.defaults.queueMessage)}
+          {optionalText('Mensagem ao transferir para uma unidade', transferMessage, setTransferMessage, config.defaults.transferMessage, 'Use {{unidade}} para o nome da unidade.')}
+
+          <Stack direction="row" spacing={2} alignItems="center">
+            <FormControlLabel control={<Switch checked={signature} disabled={readOnly} onChange={(e) => setSignature(e.target.checked)} />} label="Assinar respostas com a unidade" />
+            {signature && (
+              <TextField
+                size="small"
+                label="Formato"
+                value={signatureFormat}
+                disabled={readOnly}
+                onChange={(e) => setSignatureFormat(e.target.value)}
+                placeholder={config.defaults.signatureFormat}
+                helperText="Precisa conter {{unidade}}"
+                inputProps={{ maxLength: 80 }}
+                sx={{ flex: 1 }}
+              />
+            )}
+          </Stack>
+          <FormControlLabel
+            control={<Switch checked={queueVisible} disabled={readOnly} onChange={(e) => setQueueVisible(e.target.checked)} />}
+            label="Escolas vinculadas veem e assumem a fila do grupo (desligado: só esta escola)"
           />
           <FormControlLabel
-            control={<Switch checked={signature} disabled={readOnly} onChange={(e) => setSignature(e.target.checked)} />}
-            label="Assinar as respostas com o nome da unidade (ex.: *Unidade Centro*)"
+            control={<Switch checked={allowReturn} disabled={readOnly} onChange={(e) => setAllowReturn(e.target.checked)} />}
+            label="Quem assumir ou receber a conversa pode devolvê-la para a fila do grupo / login central"
           />
         </>
       )}
@@ -191,7 +319,12 @@ export function CrmChannelSharedSection({ channelId }: Props) {
 
       {!readOnly && (
         <Stack direction="row" justifyContent="flex-end">
-          <LoadingButton variant="soft" loading={saving} disabled={mode !== 'none' && linkedCount < 2} onClick={save}>
+          <LoadingButton
+            variant="soft"
+            loading={saving}
+            disabled={(enabled && linkedCount < 2) || (enabled && needsCentral && !centralKey) || (signature && !!signatureFormat.trim() && !signatureFormat.includes('{{unidade}}'))}
+            onClick={save}
+          >
             Salvar número do grupo
           </LoadingButton>
         </Stack>

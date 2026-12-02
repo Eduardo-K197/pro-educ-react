@@ -9,6 +9,7 @@ import Badge from '@mui/material/Badge';
 import Stack from '@mui/material/Stack';
 import Avatar from '@mui/material/Avatar';
 import Button from '@mui/material/Button';
+import Switch from '@mui/material/Switch';
 import Tooltip from '@mui/material/Tooltip';
 import MenuItem from '@mui/material/MenuItem';
 import TextField from '@mui/material/TextField';
@@ -17,6 +18,7 @@ import IconButton from '@mui/material/IconButton';
 import LoadingButton from '@mui/lab/LoadingButton';
 import ListItemButton from '@mui/material/ListItemButton';
 import InputAdornment from '@mui/material/InputAdornment';
+import FormControlLabel from '@mui/material/FormControlLabel';
 import CircularProgress from '@mui/material/CircularProgress';
 
 import { fToNow } from 'src/utils/format-time';
@@ -35,6 +37,8 @@ export type InboxFilters = {
   departmentId: string;
   assignee: string;
   tagId: string;
+  /** Só a triagem do número do grupo (login central). */
+  triage: boolean;
 };
 
 type Props = {
@@ -58,6 +62,8 @@ type Props = {
   onNew: () => void;
   /** Fila do número do grupo (null = escola sem canal compartilhado). */
   groupQueue?: { items: CrmGroupQueueItem[]; total: number; assumingId: string | null; onAssume: (id: string) => void } | null;
+  /** Mostra o filtro "Triagem do grupo". */
+  showTriage?: boolean;
 };
 
 export function CrmInboxNav({
@@ -80,6 +86,7 @@ export function CrmInboxNav({
   onToggleMute,
   onNew,
   groupQueue,
+  showTriage,
 }: Props) {
   const set = (patch: Partial<InboxFilters>) => onFilters({ ...filters, ...patch });
   const tabCount = (value: InboxTab) => (value === 'pending' ? pendingCount(counts) : counts[value] ?? 0);
@@ -183,6 +190,12 @@ export function CrmInboxNav({
                 ))}
               </TextField>
             )}
+            {showTriage && (
+              <FormControlLabel
+                control={<Switch size="small" checked={filters.triage} onChange={(e) => set({ triage: e.target.checked })} />}
+                label={<Typography variant="body2">Triagem do grupo</Typography>}
+              />
+            )}
           </Stack>
 
           <Box sx={{ flex: '1 1 auto', overflowY: 'auto', minHeight: 0 }}>
@@ -222,6 +235,7 @@ export function CrmInboxNav({
                       {c.channel.official ? 'Oficial' : 'Não oficial'}
                     </Label>
                     {c.status === 'bot' && <Label color="warning">Menu</Label>}
+                {c.sharedTriage && <Label color="info">Triagem do grupo</Label>}
                     {c.status === 'ai' && (
                       <Label color="secondary" startIcon={<Iconify icon="solar:stars-bold" width={12} />}>
                         IA

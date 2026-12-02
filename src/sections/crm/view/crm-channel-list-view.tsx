@@ -27,7 +27,7 @@ import { EmptyContent } from 'src/components/empty-content';
 import { ConfirmDialog } from 'src/components/custom-dialog';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
 
-import { CRM_SHARED_MODE_LABELS, CRM_CHANNEL_STATE_LABELS } from 'src/types/services/crm';
+import { CRM_SHARED_ENTRY_LABELS, CRM_CHANNEL_STATE_LABELS } from 'src/types/services/crm';
 
 import { CrmAccessGuard } from '../crm-access-guard';
 import { CrmChannelFormDialog } from '../channels/crm-channel-form-dialog';
@@ -163,9 +163,9 @@ function CrmChannelList() {
                 <Label color={c.capabilities.official ? 'success' : 'default'} variant="soft">
                   {c.capabilities.official ? 'Oficial' : 'Não oficial'}
                 </Label>
-                {c.shared && c.shared.mode !== 'none' && (
+                {c.shared?.enabled && (
                   <Label color="info" variant="soft">
-                    Número do grupo · {CRM_SHARED_MODE_LABELS[c.shared.mode]}
+                    Número do grupo · {CRM_SHARED_ENTRY_LABELS[c.shared.entry]}
                   </Label>
                 )}
                 <Typography variant="caption" sx={{ color: 'text.secondary' }}>

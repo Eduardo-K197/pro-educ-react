@@ -52,6 +52,7 @@ import { CrmConnectionStatus } from '../crm-connection-status';
 import { CrmTemplateDialog } from '../inbox/crm-template-dialog';
 import { CrmTransferDialog } from '../inbox/crm-transfer-dialog';
 import { CrmAiSuggestionCard } from '../inbox/crm-ai-suggestion-card';
+import { CrmUnitTransferDialog } from '../inbox/crm-unit-transfer-dialog';
 import {
   isMine,
   isMuted,
@@ -107,7 +108,7 @@ function CrmInbox() {
 
   // Lista
   const [tab, setTab] = useState<InboxTab>('pending');
-  const [filters, setFilters] = useState<InboxFilters>({ search: '', departmentId: '', assignee: '', tagId: '' });
+  const [filters, setFilters] = useState<InboxFilters>({ search: '', departmentId: '', assignee: '', tagId: '', triage: false });
   const [search, setSearch] = useState('');
   const [list, setList] = useState<CrmConversation[]>([]);
   const [counts, setCounts] = useState<Record<string, number>>({});
@@ -128,11 +129,12 @@ function CrmInbox() {
         departmentId: filters.departmentId || undefined,
         assignee: filters.assignee || undefined,
         tagId: filters.tagId || undefined,
+        triage: filters.triage || undefined,
         search: search || undefined,
         page: p,
         perPage: PER_PAGE,
       }),
-    [tab, filters.departmentId, filters.assignee, filters.tagId, search]
+    [tab, filters.departmentId, filters.assignee, filters.tagId, filters.triage, search]
   );
 
   useEffect(() => {
@@ -213,6 +215,7 @@ function CrmInbox() {
   const [replyTo, setReplyTo] = useState<CrmMessage | null>(null);
   const details = useBoolean(true);
   const transfer = useBoolean();
+  const unitTransfer = useBoolean();
   const closeDialog = useBoolean();
   const startDialog = useBoolean();
 
@@ -391,6 +394,13 @@ function CrmInbox() {
     const base = 'CRM - Atendimento';
     document.title = pending ? `(${pending}) ${base}` : base;
   }, [counts]);
+
+  // Número do grupo: a conversa foi para outra escola (ou para a fila do grupo) — sai desta tela.
+  useCrmSocketEvent<{ conversationId: string }>('crm:conversation:removed', ({ conversationId }) => {
+    setList((prev) => prev.filter((c) => c.id !== conversationId));
+    refreshCounts();
+    if (conversationId === selectedId) select(null);
+  });
 
   // Ações -----------------------------------------------------------------
 
@@ -572,6 +582,16 @@ function CrmInbox() {
           <Button size="small" variant="outlined" onClick={transfer.onTrue} startIcon={<Iconify icon="solar:transfer-horizontal-bold" />}>
             Transferir
           </Button>
+          {selected.sharedTriage && (
+            <Button size="small" variant="contained" color="info" onClick={unitTransfer.onTrue} startIcon={<Iconify icon="solar:buildings-2-bold-duotone" />}>
+              Transferir para unidade
+            </Button>
+          )}
+          {!selected.sharedTriage && selected.channel.shared && selected.channel.sharedAllowReturn && (
+            <Button size="small" variant="outlined" onClick={unitTransfer.onTrue}>
+              Devolver ao grupo
+            </Button>
+          )}
           <Button size="small" variant="outlined" color="error" onClick={closeDialog.onTrue}>
             Encerrar
           </Button>
@@ -618,6 +638,7 @@ function CrmInbox() {
             }}
             onNew={startDialog.onTrue}
             groupQueue={hasGroupQueue ? { items: groupQueue.data, total: groupQueue.total, assumingId, onAssume: assume } : null}
+            showTriage={hasGroupQueue}
           />
         </Box>
 
@@ -700,6 +721,16 @@ function CrmInbox() {
 
       {selected && (
         <>
+          <CrmUnitTransferDialog
+            open={unitTransfer.value}
+            onClose={unitTransfer.onFalse}
+            conversation={selected}
+            onDone={() => {
+              setList((prev) => prev.filter((c) => c.id !== selected.id));
+              refreshCounts();
+              select(null);
+            }}
+          />
           <CrmTransferDialog
             open={transfer.value}
             onClose={transfer.onFalse}

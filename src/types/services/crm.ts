@@ -114,6 +114,12 @@ export type CrmConversationChannel = {
   agentsSeeUnassigned?: boolean;
   deleted?: boolean;
   capabilities?: { templates?: boolean; editMessages?: boolean; deleteMessages?: boolean; reactions?: boolean };
+  /** Número único do grupo. */
+  shared?: boolean;
+  /** A conversa é da escola dona do número. */
+  sharedOwner?: boolean;
+  /** Quem atende pode devolver para a fila do grupo / login central. */
+  sharedAllowReturn?: boolean;
 };
 
 export type CrmConversation = {
@@ -145,6 +151,8 @@ export type CrmConversation = {
   agentRating?: number | null;
   agentRatingComment?: string | null;
   tags: CrmTag[];
+  /** Com o login central do número do grupo (triagem), aguardando ir para uma unidade. */
+  sharedTriage?: boolean;
   createdAt: string;
   updatedAt: string;
 };
@@ -164,6 +172,8 @@ export type CrmConversationFilters = {
   tagId?: string;
   search?: string;
   channelId?: string;
+  /** Só a triagem do número do grupo. */
+  triage?: boolean;
   page?: number;
   perPage?: number;
 };
@@ -345,19 +355,47 @@ export type CrmChannel = {
   webhookUrl: string;
   automation: CrmChannelAutomation;
   /** Número único do grupo de escolas. */
-  shared?: { mode: CrmSharedMode; menuMessage: string | null; signature: boolean };
+  shared?: CrmSharedSettings;
   createdAt: string;
   updatedAt: string;
   connection?: { state: CrmChannelState; detail?: string };
 };
 
-/** none = canal comum; menu = menu de unidades; menu_queue = menu + fila do grupo. */
-export type CrmSharedMode = 'none' | 'menu' | 'menu_queue';
+/** Primeiro contato: menu de unidades, direto na fila do grupo ou direto no login central (triagem). */
+export type CrmSharedEntry = 'menu' | 'queue' | 'central';
+/** Destino do "0 / não sei" e do limite de respostas inválidas; none = sem opção 0. */
+export type CrmSharedFallback = 'queue' | 'central' | 'none';
 
-export const CRM_SHARED_MODE_LABELS: Record<CrmSharedMode, string> = {
-  none: 'Desligado',
+export const CRM_SHARED_ENTRY_LABELS: Record<CrmSharedEntry, string> = {
   menu: 'Menu de unidades',
-  menu_queue: 'Menu de unidades + fila do grupo',
+  queue: 'Direto para a fila do grupo',
+  central: 'Direto para o login central (triagem)',
+};
+
+export const CRM_SHARED_FALLBACK_LABELS: Record<CrmSharedFallback, string> = {
+  queue: 'Fila do grupo',
+  central: 'Login central (triagem)',
+  none: 'Desligado (sem opção 0)',
+};
+
+export type CrmSharedCentralUser = { userType: string; userId: string; name: string };
+
+export type CrmSharedSettings = {
+  enabled: boolean;
+  entry: CrmSharedEntry;
+  fallback: CrmSharedFallback;
+  centralUser: { userType: string | null; userId: string; name: string | null; valid: boolean | null } | null;
+  invalidLimit: number;
+  /** null = texto padrão. */
+  menuMessage: string | null;
+  /** null = texto padrão; "" = não envia. */
+  queueMessage: string | null;
+  /** null = texto padrão; "" = não envia. */
+  transferMessage: string | null;
+  signature: boolean;
+  signatureFormat: string | null;
+  queueVisible: boolean;
+  allowReturn: boolean;
 };
 
 export type CrmChannelSharedSchool = {
@@ -370,21 +408,33 @@ export type CrmChannelSharedSchool = {
   position: number | null;
 };
 
-export type CrmChannelSharedConfig = {
-  mode: CrmSharedMode;
-  menuMessage: string | null;
-  signature: boolean;
+export type CrmChannelSharedConfig = CrmSharedSettings & {
   canManage: boolean;
+  defaults: { menuMessage: string; queueMessage: string; transferMessage: string; signatureFormat: string };
+  centralCandidates: CrmSharedCentralUser[];
   groups: { id: string; name: string }[];
   schools: CrmChannelSharedSchool[];
 };
 
 export type CrmChannelSharedPayload = {
-  mode: CrmSharedMode;
+  enabled: boolean;
+  entry?: CrmSharedEntry;
+  fallback?: CrmSharedFallback;
+  centralUserType?: string | null;
+  centralUserId?: string | null;
+  invalidLimit?: number;
   menuMessage?: string | null;
+  queueMessage?: string | null;
+  transferMessage?: string | null;
   signature?: boolean;
+  signatureFormat?: string | null;
+  queueVisible?: boolean;
+  allowReturn?: boolean;
   schools: { schoolId: string; label?: string | null; position?: number }[];
 };
+
+/** Unidade (e setores) para onde a triagem do grupo transfere. */
+export type CrmTransferUnit = { schoolId: string; name: string; owner: boolean; departments: { id: string; name: string }[] };
 
 /** Número do grupo usado por esta escola, gerenciado pela escola dona (sem config). */
 export type CrmSharedWithMeChannel = {
@@ -392,7 +442,8 @@ export type CrmSharedWithMeChannel = {
   name: string;
   type: string;
   status: CrmChannelState;
-  sharedMode: CrmSharedMode;
+  queueVisible: boolean;
+  allowReturn: boolean;
   ownerSchool: { id: string; name: string | null };
   label: string | null;
 };
