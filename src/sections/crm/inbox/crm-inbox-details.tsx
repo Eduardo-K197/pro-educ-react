@@ -201,7 +201,7 @@ export function CrmInboxDetails({ conversation, tags, notes, onConversation, onD
         {student ? (
           <Box sx={{ p: 1.5, borderRadius: 1, bgcolor: 'background.neutral' }}>
             <Stack direction="row" alignItems="center" justifyContent="space-between">
-              <Link component={RouterLink} href={paths.dashboard.students.details(String(student.id))} variant="subtitle2">
+              <Link component={RouterLink} href={paths.dashboard.students.details(String(student.id))} target="_blank" rel="noopener noreferrer" variant="subtitle2">
                 {student.name}
               </Link>
               <IconButton size="small" onClick={() => saveContact({ studentId: null })}>
@@ -241,7 +241,7 @@ export function CrmInboxDetails({ conversation, tags, notes, onConversation, onD
               </IconButton>
             </Stack>
             {contact.guardian.students.map((s) => (
-              <Link key={s.id} component={RouterLink} href={paths.dashboard.students.details(String(s.id))} variant="caption" sx={{ display: 'block' }}>
+              <Link key={s.id} component={RouterLink} href={paths.dashboard.students.details(String(s.id))} target="_blank" rel="noopener noreferrer" variant="caption" sx={{ display: 'block' }}>
                 {s.name} ({s.status})
               </Link>
             ))}

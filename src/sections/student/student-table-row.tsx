@@ -72,7 +72,7 @@ export function StudentTableRow({ row, selected, onSelectRow, onDeleteRow, canDe
                 color="inherit"
                 sx={{ cursor: 'pointer', typography: 'body2', fontWeight: 600, overflowWrap: 'anywhere' }}
                 component={RouterLink}
-                href={studentTaskHref(row.id, task)}
+                href={studentTaskHref(row.id, task)} target="_blank" rel="noopener noreferrer"
               >
                 {row.name}
               </Link>
@@ -119,7 +119,7 @@ export function StudentTableRow({ row, selected, onSelectRow, onDeleteRow, canDe
 
         <TableCell align="right">
           <Stack direction={{ xs: 'column', sm: 'row' }} alignItems={{ xs: 'stretch', sm: 'center' }} justifyContent="flex-end" spacing={1}>
-          <Button component={RouterLink} href={studentTaskHref(row.id, task)} variant="outlined" size="small" sx={{ whiteSpace: 'nowrap', color: 'primary.dark' }}>{studentTask(task).action}</Button>
+          <Button component={RouterLink} href={studentTaskHref(row.id, task)} target="_blank" rel="noopener noreferrer" variant="outlined" size="small" sx={{ whiteSpace: 'nowrap', color: 'primary.dark' }}>{studentTask(task).action}</Button>
           <IconButton aria-label={`Mais ações para ${row.name}`} sx={{ alignSelf: 'flex-end' }} color={popover.open ? 'inherit' : 'default'} onClick={popover.onOpen}>
             <Iconify icon="eva:more-vertical-fill" />
           </IconButton>
@@ -136,7 +136,7 @@ export function StudentTableRow({ row, selected, onSelectRow, onDeleteRow, canDe
         <MenuList>
           <MenuItem
             onClick={() => {
-              router.push(paths.dashboard.students.details(String(row.id)));
+              window.open(paths.dashboard.students.details(String(row.id)), '_blank', 'noopener');
               popover.onClose();
             }}
           >

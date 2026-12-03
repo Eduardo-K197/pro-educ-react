@@ -100,7 +100,7 @@ export function CrmTaskList({ tasks, onChange, onRemove, onEdit, showDeal, showA
                 </Link>
               )}
               {showDeal && t.student && (
-                <Link component={RouterLink} href={paths.dashboard.students.details(String(t.student.id))} variant="caption">
+                <Link component={RouterLink} href={paths.dashboard.students.details(String(t.student.id))} target="_blank" rel="noopener noreferrer" variant="caption">
                   Retenção: {t.student.name}
                 </Link>
               )}

@@ -111,7 +111,7 @@ export function FinancialTableRow({
                 Contratante: {guardianName}{(row.student?.guardian?.phoneNumber || row.student?.guardian?.phone) ? ` · ${row.student?.guardian?.phoneNumber || row.student?.guardian?.phone}` : ''}
               </Typography>
             )}
-            {row.student?.id && <Button component={RouterLink} href={paths.dashboard.students.details(String(row.student.id))} size="small" sx={{ alignSelf: 'flex-start' }}>Abrir cadastro do aluno</Button>}
+            {row.student?.id && <Button component={RouterLink} href={paths.dashboard.students.details(String(row.student.id))} target="_blank" rel="noopener noreferrer" size="small" sx={{ alignSelf: 'flex-start' }}>Abrir cadastro do aluno</Button>}
           </Stack>
         </TableCell>
 

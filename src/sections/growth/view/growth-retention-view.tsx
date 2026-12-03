@@ -127,7 +127,7 @@ function Retention() {
               {rows.map((r) => (
                 <TableRow key={r.student.id} hover>
                   <TableCell>
-                    <Link component={RouterLink} href={paths.dashboard.students.details(String(r.student.id))} variant="subtitle2">
+                    <Link component={RouterLink} href={paths.dashboard.students.details(String(r.student.id))} target="_blank" rel="noopener noreferrer" variant="subtitle2">
                       {r.student.name}
                     </Link>
                     <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block' }}>

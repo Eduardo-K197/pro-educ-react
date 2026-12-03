@@ -261,7 +261,7 @@ function LeadDetails({ id }: { id: string }) {
                 {convertedStudent && (
                   <Alert severity="success">
                     Matriculado:{' '}
-                    <Link component={RouterLink} href={paths.dashboard.students.details(String(convertedStudent.id))}>
+                    <Link component={RouterLink} href={paths.dashboard.students.details(String(convertedStudent.id))} target="_blank" rel="noopener noreferrer">
                       {convertedStudent.name}
                     </Link>
                     {deal.convertedAt ? ` em ${fDate(deal.convertedAt)}` : ''}

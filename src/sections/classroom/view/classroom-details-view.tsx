@@ -19,18 +19,54 @@ import Typography from '@mui/material/Typography';
 import TableContainer from '@mui/material/TableContainer';
 import CircularProgress from '@mui/material/CircularProgress';
 
-import { useIsTeacher } from 'src/hooks/use-is-teacher';
-
 import { paths } from 'src/routes/paths';
 import { RouterLink } from 'src/routes/components';
+
+import { useIsTeacher } from 'src/hooks/use-is-teacher';
+
+import { financialSituation, FINANCIAL_SITUATIONS, financialSituationInfo } from 'src/utils/financial-situation';
 
 import { DashboardContent } from 'src/layouts/dashboard';
 import { ClassroomService } from 'src/services/classroom';
 
-import { Label } from 'src/components/label';
 import { toast } from 'src/components/snackbar';
 import { Iconify } from 'src/components/iconify';
 import { CustomBreadcrumbs } from 'src/components/custom-breadcrumbs';
+
+const fmtDate = (value?: string | null) => {
+  const d = value ? String(value).slice(0, 10) : '';
+  return /^\d{4}-\d{2}-\d{2}$/.test(d) ? d.split('-').reverse().join('/') : '-';
+};
+
+const whatsappHref = (phone?: string | null) => {
+  const digits = String(phone ?? '').replace(/\D/g, '');
+  if (digits.length < 10) return null;
+  return `https://wa.me/${digits.length <= 11 ? `55${digits}` : digits}`;
+};
+
+function SituationPill({ id }: { id: ReturnType<typeof financialSituation> }) {
+  const info = financialSituationInfo(id);
+  return (
+    <Box
+      component="span"
+      sx={{
+        display: 'inline-flex',
+        alignItems: 'center',
+        px: 1.25,
+        py: 0.25,
+        borderRadius: 99,
+        bgcolor: info.bg,
+        color: info.fg,
+        typography: 'caption',
+        fontWeight: 700,
+        textTransform: 'uppercase',
+        whiteSpace: 'nowrap',
+      }}
+    >
+      {info.label}
+    </Box>
+  );
+}
 
 // ----------------------------------------------------------------------
 
@@ -64,7 +100,9 @@ export function ClassroomDetailsView({ id }: Props) {
     .filter((subscription: any) => subscription.student)
     .map((subscription: any) => ({
       ...subscription.student,
-      paymentStatus: subscription.paymentStatus ?? 'Em dia',
+      subscriptionStartAt: subscription.startAt ?? null,
+      subscriptionEndAt: subscription.endAt ?? null,
+      situation: financialSituation(subscription.overdueInstallments, subscription.openInstallments),
     }));
   const teachers: any[] = classroom.teachers ?? [];
   const classes: any[] = classroom.classes ?? [];
@@ -153,6 +191,25 @@ export function ClassroomDetailsView({ id }: Props) {
               )}
             </Stack>
           </Card>
+
+          {!isTeacher && (
+            <Card sx={{ p: 3, mt: 3 }}>
+              <Typography variant="subtitle1" sx={{ mb: 2 }}>
+                Legenda de situação financeira
+              </Typography>
+              <Stack spacing={1.5}>
+                {FINANCIAL_SITUATIONS.map((s) => (
+                  <Stack key={s.id} direction="row" spacing={1.5} alignItems="flex-start">
+                    <Box sx={{ width: 12, height: 12, mt: 0.5, borderRadius: '50%', bgcolor: s.dot, flexShrink: 0 }} />
+                    <Stack>
+                      <Typography variant="body2" fontWeight={600}>{s.label}</Typography>
+                      <Typography variant="caption" color="text.secondary">{s.hint}</Typography>
+                    </Stack>
+                  </Stack>
+                ))}
+              </Stack>
+            </Card>
+          )}
         </Grid>
 
         {/* Alunos matriculados */}
@@ -180,7 +237,9 @@ export function ClassroomDetailsView({ id }: Props) {
                   <TableHead>
                     <TableRow>
                       <TableCell>Aluno</TableCell>
-                      <TableCell>E-mail</TableCell>
+                      <TableCell>Telefone</TableCell>
+                      <TableCell>Data de início</TableCell>
+                      <TableCell>Data de término</TableCell>
                       {!isTeacher && <TableCell>Situação financeira</TableCell>}
                       {!isTeacher && <TableCell align="right">Ação</TableCell>}
                     </TableRow>
@@ -193,25 +252,50 @@ export function ClassroomDetailsView({ id }: Props) {
                             <Avatar sx={{ width: 32, height: 32, fontSize: 13 }}>
                               {student.name?.charAt(0)?.toUpperCase()}
                             </Avatar>
+                            {!isTeacher && (
+                              <Box
+                                title={financialSituationInfo(student.situation).label}
+                                sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: financialSituationInfo(student.situation).dot, flexShrink: 0 }}
+                              />
+                            )}
                             <Typography variant="body2" fontWeight={600}>
                               {student.name}
                             </Typography>
                           </Stack>
                         </TableCell>
                         <TableCell>
-                          <Typography variant="body2" color="text.secondary">
-                            {student.email ?? '-'}
+                          {whatsappHref(student.phoneNumber) ? (
+                            <Button
+                              size="small"
+                              color="inherit"
+                              href={whatsappHref(student.phoneNumber)!}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              startIcon={<Iconify icon="logos:whatsapp-icon" width={16} />}
+                              sx={{ fontWeight: 400, whiteSpace: 'nowrap' }}
+                            >
+                              {student.phoneNumber}
+                            </Button>
+                          ) : (
+                            <Typography variant="body2" color="text.secondary">
+                              {student.phoneNumber || '-'}
+                            </Typography>
+                          )}
+                        </TableCell>
+                        <TableCell>
+                          <Typography variant="body2" color="text.secondary" noWrap>
+                            {fmtDate(student.subscriptionStartAt)}
+                          </Typography>
+                        </TableCell>
+                        <TableCell>
+                          <Typography variant="body2" color="text.secondary" noWrap>
+                            {fmtDate(student.subscriptionEndAt)}
                           </Typography>
                         </TableCell>
                         {!isTeacher && (
                           <>
                         <TableCell>
-                          <Label
-                            variant="soft"
-                            color={student.paymentStatus === 'Atrasado' ? 'error' : 'success'}
-                          >
-                            {student.paymentStatus}
-                          </Label>
+                          <SituationPill id={student.situation} />
                         </TableCell>
                         <TableCell align="right">
                           <Button
@@ -219,6 +303,8 @@ export function ClassroomDetailsView({ id }: Props) {
                             variant="outlined"
                             component={RouterLink}
                             href={paths.dashboard.students.details(String(student.id))}
+                            target="_blank"
+                            rel="noopener noreferrer"
                           >
                             Ver aluno
                           </Button>
