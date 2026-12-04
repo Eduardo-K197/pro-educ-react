@@ -9,6 +9,7 @@ import axios, { STORAGE_KEYS } from 'src/utils/axios';
 import { setSession } from './utils';
 import { STORAGE_KEY } from './constant';
 import { AuthContext } from '../auth-context';
+import { adoptSessionFromOtherTab, listenForSessionRequests } from './session-sync';
 
 import type { AuthState } from '../../types';
 
@@ -19,7 +20,8 @@ export function AuthProvider({ children }: Props) {
 
   const checkUserSession = useCallback(async () => {
     try {
-      const accessToken = sessionStorage.getItem(STORAGE_KEY);
+      const accessToken =
+        sessionStorage.getItem(STORAGE_KEY) || (await adoptSessionFromOtherTab());
       if (!accessToken) {
         // limpa escola selecionada para não contaminar próximo login
         sessionStorage.removeItem(STORAGE_KEYS.schoolId);
@@ -85,6 +87,8 @@ export function AuthProvider({ children }: Props) {
   useEffect(() => {
     checkUserSession();
   }, [checkUserSession]);
+
+  useEffect(() => listenForSessionRequests(), []);
 
   const status = state.loading ? 'loading' : state.user ? 'authenticated' : 'unauthenticated';
 
