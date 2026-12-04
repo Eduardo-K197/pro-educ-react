@@ -6,6 +6,8 @@ import { CONFIG } from 'src/config-global';
 
 import { STORAGE_KEY as JWT_STORAGE_KEY } from 'src/auth/context/jwt/constant';
 
+import { isCrmApiUrl, HOUSE_SCHOOL_ID, isSuperAdminOutsideSchool } from './house-school';
+
 export const STORAGE_KEYS = {
   schoolId: 'proeduc-school-id',
   schoolMode: 'proeduc-school-mode',
@@ -57,6 +59,12 @@ axiosInstance.interceptors.request.use((config) => {
     if (!isSuperAdmin || schoolMode === 'true') {
       (config.headers as any)['school-id'] = schoolId;
     }
+  }
+
+
+  // Master fora do modo escola: o CRM usa a escola da casa (ProEduc Comercial).
+  if (!(config.headers as any)['school-id'] && isCrmApiUrl(config.url) && isSuperAdminOutsideSchool()) {
+    (config.headers as any)['school-id'] = HOUSE_SCHOOL_ID;
   }
 
   return config;

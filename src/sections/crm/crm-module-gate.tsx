@@ -5,6 +5,8 @@ import CircularProgress from '@mui/material/CircularProgress';
 
 import { useSchoolModules } from 'src/hooks/use-school-modules';
 
+import { isSuperAdminOutsideSchool } from 'src/utils/house-school';
+
 import { DashboardContent } from 'src/layouts/dashboard';
 
 import { EmptyContent } from 'src/components/empty-content';
@@ -14,6 +16,9 @@ import { EmptyContent } from 'src/components/empty-content';
 /** Rotas /dashboard/crm* só com o módulo CRM contratado pela escola. */
 export function CrmModuleGate({ children }: { children: React.ReactNode }) {
   const { modules, loading } = useSchoolModules();
+
+  // Master fora do modo escola: o CRM roda na escola da casa (ProEduc Comercial), que tem o módulo.
+  if (isSuperAdminOutsideSchool()) return <>{children}</>;
 
   if (loading) {
     return (

@@ -3,6 +3,7 @@ import type { Socket } from 'socket.io-client';
 import { io } from 'socket.io-client';
 
 import { STORAGE_KEYS } from 'src/utils/axios';
+import { HOUSE_SCHOOL_ID, isSuperAdminOutsideSchool } from 'src/utils/house-school';
 
 import { CONFIG } from 'src/config-global';
 
@@ -16,7 +17,9 @@ export type CrmSocketCredentials = { token: string; schoolId: string };
 export function readCrmSocketCredentials(): CrmSocketCredentials | null {
   if (typeof window === 'undefined') return null;
   const token = sessionStorage.getItem(JWT_STORAGE_KEY) || sessionStorage.getItem('accessToken');
-  const schoolId = sessionStorage.getItem(STORAGE_KEYS.schoolId);
+  const schoolId = isSuperAdminOutsideSchool()
+    ? HOUSE_SCHOOL_ID
+    : sessionStorage.getItem(STORAGE_KEYS.schoolId);
   if (!token || !schoolId) return null;
   return { token, schoolId };
 }
